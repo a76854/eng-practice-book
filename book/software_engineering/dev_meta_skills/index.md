@@ -18,14 +18,14 @@ kernelspec:
 
 > **预计理论学时**：3学时
 
-本章是全书的工程起点，也是后续十章的风格锚点。我们遵循“先动机、后定义、再可运行示例”的节奏：每一节都先讲清“为什么需要这个能力”，再给出最小可用定义，最后用一段可在本机复现的代码把概念固定下来。读完本章，你将拥有一套可直接用于课程大作业与实习项目的工程脚手架。
+本章是全书的工程起点。我们遵循“先动机、后定义、再可运行示例”的节奏：每一节都先讲清“为什么需要这个能力”，再给出最小可用定义，最后用一段可在本机复现的代码把概念固定下来。读完本章，你将拥有一套可直接用于课程大作业与实习项目的工程脚手架。
 
 章内结构如下：
 
 - [工程化项目结构](engineering_project_structure.md)：为什么 `src` 布局能避免导入陷阱，`pyproject.toml` 如何统一 PEP 517/518/621 的构建与元数据
- - [依赖与虚拟环境](dependencies_virtualenv.md)：虚拟环境工具 vs 项目管理工具的分工，以及 `pyproject.toml → 环境 → 安装` 的闭环
+- [依赖与虚拟环境](dependencies_virtualenv.md)：虚拟环境工具 vs 项目管理工具的分工，以及 `pyproject.toml → 环境 → 安装` 的闭环
 - [Git 工作流](git_workflow.md)：用分支与 PR 完成协作
-- [Shell、文件系统、进程与管道](shell.md)：把 Shell 当作“可组合的文本流水线”来理解
- - [Python 自动化脚本](python_automation_scripts.md)：`pathlib`/`shutil`/`subprocess`/`argparse` 的工程化脚本与可测试性（含 `--dry-run` 与配置外部化）
+- [Shell 常见命令与用法](shell.md)：把 Shell 当作“可组合的文本流水线”来理解
+- [Python 自动化脚本](python_automation_scripts.md)：`pathlib`/`shutil`/`subprocess`/`argparse` 的工程化脚本与可测试性（含 `--dry-run` 与配置外部化）
 
 本章所有示例均可在书仓根目录的 `.venv` 环境中复现。正文示例优先使用通用项目名 `myproject` / `mypackage` / `demo`。
