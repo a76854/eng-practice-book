@@ -6,7 +6,7 @@ kernelspec:
 
 # 测试、覆盖率与 CI
 
-前两节我们让代码"形状对"、"写得规范"，这一节我们验证它"跑得对"。三者合起来，才是"可审查"的完整基线。
+前两节让代码形状对、写法齐，这一节验证它跑得对。类型、风格与测试合起来，构成可审查代码的完整基线。
 
 ## 测试自动化
 
@@ -127,7 +127,7 @@ def test_full_checkout_flow(client):
 - 函数名以 `test_` 开头
 - 断言用 `assert` 语句
 
-```{code-cell} python
+```{code-cell} ipython3
 # tests/test_math.py
 def add(a, b):
     return a + b
@@ -159,7 +159,7 @@ pytest tests/ -v
 
 当同一个函数需要测试多组输入输出时，`parametrize` 避免重复写测试函数：
 
-```{code-cell} python
+```{code-cell} ipython3
 import pytest
 
 def add(a, b):
@@ -181,7 +181,7 @@ def test_add(a, b, expected):
 
 **1. `tmp_path`：临时目录**
 
-```{code-cell} python
+```{code-cell} ipython3
 def test_file_operations(tmp_path):
     # tmp_path 是 pytest 提供的 fixture，自动创建临时目录
     file_path = tmp_path / "test.txt"
@@ -192,7 +192,7 @@ def test_file_operations(tmp_path):
 
 **2. 自定义 fixture**
 
-```{code-cell} python
+```{code-cell} ipython3
 import pytest
 
 @pytest.fixture
@@ -215,7 +215,7 @@ def test_doc_id(sample_doc):
 
 **3. fixture 的 scope**
 
-```{code-cell} python
+```{code-cell} ipython3
 @pytest.fixture(scope="session")   # 整个测试会话只创建一次
 def db_connection():
     # 创建数据库连接（耗时操作）
@@ -233,7 +233,7 @@ def temp_file():
 
 **1. `monkeypatch`（pytest 内置）**
 
-```{code-cell} python
+```{code-cell} ipython3
 import requests
 
 def fetch_data(url: str) -> dict:
@@ -257,7 +257,7 @@ def test_fetch_data(monkeypatch):
 
 **2. `pytest-mock`（基于 `unittest.mock`，语法更简洁）**
 
-```{code-cell} python
+```{code-cell} ipython3
 def test_fetch_data_with_mock(mocker):
     mock_get = mocker.patch("requests.get")
     mock_get.return_value.json.return_value = {"status": "ok"}
@@ -317,7 +317,7 @@ def test_divide():
 
 ## CI/CD
 
-前两节我们讲 Ruff 和 mypy，这一节讲 pytest。CI/CD 的作用就是把它们全部串成一条自动流水线。
+前两节讲了 Ruff 和 mypy，本节前面讲了 pytest。CI/CD 的作用就是把它们全部串成一条自动流水线。
 
 **CI（持续集成）**：每次代码 push 到远程仓库，自动拉取代码、运行检查、运行测试、生成报告。如果任何一步失败，流水线中断，代码无法合入主线。
 

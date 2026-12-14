@@ -6,11 +6,11 @@ kernelspec:
 
 # 类型系统与防御性编程
 
-类型标注的实质，是把动态类型中“运行到才知道对错”的隐含风险，前置为“写出来就能检查”的明确边界。它不改变Python的运行时行为，但它改变了你与代码之间的信任关系，从“我相信它是对的”变成“我能验证它是对的”。动态类型像一条没有围栏的栈道，走得快，但每一步都需要自己判断脚下是否踏实；类型标注像在栈道两侧加了扶手，让你在加快步伐时不必频繁低头确认踩的是不是空的。这层扶手在单人徒步时似乎多余，但队伍越庞大、步速越快，它的价值就越明显：限制从来不是目的，走得更稳、更远才是。
+代码有了可复现的运行底座，下一个问题是代码本身凭什么可信。类型标注是第一道工序：它把动态类型中“运行到才知道对错”的隐含风险，前置为“写出来就能检查”的明确边界。类型标注不改变 Python 的运行时行为，改变的是验证方式，从“我相信它是对的”变成“我能验证它是对的”。这层检查在单人项目里似乎多余，协作规模越大、改动越频繁，它的价值越明显。
 
 ## 类型标注的价值
 
-许多 Python 开发者入行时听说的第一句话是"Python 是动态类型语言，可以不写类型"。这确实让 Python 写起来很快，变量想赋什么就赋什么，想在哪里写变量就在哪里写变量，函数想返回什么就返回什么，不像强类型语言一样，少一个符号，编译器就在耳边唠叨。
+许多 Python 开发者入行时听说的第一句话是"Python 是动态类型语言，可以不写类型"。这确实让 Python 写起来很快，变量想赋什么就赋什么，函数想返回什么就返回什么，不像静态类型语言，少一个类型声明，编译器就不放行。
 
 但这种"快"是有代价的。真正让人头疼的 bug 往往不在算法，而在**形状不匹配**：
 
@@ -21,7 +21,7 @@ kernelspec:
 
 这些 bug 的共同特征是：**它们不涉及复杂的逻辑，只涉及"东西长什么样"**。类型标注的价值就在于，把"这个东西长什么样"从**运行时才发现**提前到**编辑期就检查**。
 
-确实，Python是动态类型的语言，灵活多变，但数据是有形状的，数字的加减法是数值的加减，字符串的加减是拼接，假如你确实知道你写的每一个变量是什么类型，我想你不会用错符号，可是不要指望人类这可怜的记忆力，还不如写在屏幕上，人的短时记忆靠不住。类型系统不保证逻辑正确，但能把一大类"传错形状、用错空值、拼错字段"在提交前拦住。它是代码质量的第一道护栏。
+Python 的灵活是真实的，但数据是有形状的：数字的加减是数值运算，字符串的加法是拼接。写代码时当然可以记住每个变量的类型，但记忆会随协作规模与时间衰减，把形状写进签名里，检查就不再依赖记忆。类型系统不保证逻辑正确，但能把一大类"传错形状、用错空值、拼错字段"在提交前拦住。它是代码质量的第一道护栏。
 
 ## Python 类型系统的"三顶帽子"
 
@@ -63,7 +63,7 @@ graph LR
     style 第3层 fill:#d4edda
 ```
 
-层层递进，层层加固。接下来我们逐层拆解。
+三者按需要逐层选用，下面依次拆解。
 
 ## 类型标注（`typing`）
 
@@ -78,7 +78,7 @@ graph LR
 3. **泛型容器**：`list[dict[str, Any]]` 精确描述"列表里装的是字典，字典的值暂不约束"
 4. **字面量约束**：`Literal["txt", "srt", "md"]` 让非法取值在检查期就不可表示
 
-```{code-cell} python
+```{code-cell} ipython3
 from __future__ import annotations
 from typing import Any, Literal, get_type_hints
 
@@ -109,7 +109,7 @@ get_type_hints(load), get_type_hints(export)
 
 Python 3.10+ 推荐使用 `|` 语法，更简洁直观：
 
-```{code-cell} python
+```{code-cell} ipython3
 def parse(data: str | int) -> int:
     if isinstance(data, str):
         return int(data)
@@ -121,7 +121,7 @@ print("parse(100):", parse(100))
 
 旧版 Python 则需要从 `typing` 导入 `Union`：
 
-```{code-cell} python
+```{code-cell} ipython3
 from typing import Union
 
 def parse_old(data: Union[str, int]) -> int:
@@ -134,7 +134,7 @@ print("parse_old('42'):", parse_old("42"))
 
 **2. `Optional`：明确表示"可能为 None"**
 
-```{code-cell} python
+```{code-cell} ipython3
 from typing import Optional
 
 def get_user_name(user_id: int) -> Optional[str]:
@@ -150,7 +150,7 @@ print("get_user_name(2):", get_user_name(2))
 
 `TypedDict` 让字典也有了"固定的字段和类型"，适合处理 JSON 数据或数据库行记录：
 
-```{code-cell} python
+```{code-cell} ipython3
 from typing import TypedDict
 
 class UserDict(TypedDict):
@@ -173,7 +173,7 @@ user, user_wrong
 
 `Protocol` 描述一个类"应该有哪些方法"，而不要求它继承某个基类：
 
-```{code-cell} python
+```{code-cell} ipython3
 from typing import Protocol
 
 class HasName(Protocol):
@@ -195,7 +195,7 @@ print(greet(Dog()))
 
 **5. `TypeVar`：泛型，让函数可接受多种类型但保持关系**
 
-```{code-cell} python
+```{code-cell} ipython3
 from typing import TypeVar
 
 T = TypeVar('T')
@@ -212,7 +212,7 @@ print("first(strings):", first(strings))
 
 **6. `Final`：常量，禁止重新赋值**
 
-```{code-cell} python
+```{code-cell} ipython3
 from typing import Final
 
 MAX_RETRY: Final[int] = 3
@@ -229,7 +229,7 @@ MAX_RETRY = 5
 
 在没有 `dataclass` 的时代，我们用字典传递结构化数据：
 
-```{code-cell} python
+```{code-cell} ipython3
 # 旧方式：字典 + 约定
 user = {"name": "张三", "age": 25}
 user["namme"] = "李四"  # 拼写错误，运行时才发现
@@ -240,7 +240,7 @@ print("被污染的字典:", user)
 
 `dataclass` 的改进在于，把"有哪些字段、字段是什么类型、默认值是什么"从隐式约定变为显式定义：
 
-```{code-cell} python
+```{code-cell} ipython3
 from dataclasses import dataclass, field, asdict, astuple
 from typing import Literal
 
@@ -258,7 +258,7 @@ print("asdict:", asdict(t1))
 print("astuple:", astuple(t1))
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 追加片段：default_factory 保证每个实例独立列表
 t1.segments.append("hello")
 t2 = Task(id="t-002", filename="notes.txt")
@@ -268,7 +268,7 @@ print("t2 segments:", t2.segments)
 
 当字段名写错时，`dataclass` 会在创建对象时抛出 `TypeError`，立即暴露问题：
 
-```{code-cell} python
+```{code-cell} ipython3
 # 非法字段：创建时即抛 TypeError，提早暴露拼写错误
 try:
     Task(id="t-003", filename="a.txt", unknown_field="oops")
@@ -291,7 +291,7 @@ except TypeError as e:
 | `hash` | 是否参与哈希计算 |
 | `metadata` | 附加元数据（如字段描述） |
 
-```{code-cell} python
+```{code-cell} ipython3
 from dataclasses import dataclass, field
 
 @dataclass
@@ -310,7 +310,7 @@ print("internal_id:", p.internal_id)
 
 **2. `frozen=True`：不可变对象**
 
-```{code-cell} python
+```{code-cell} ipython3
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
@@ -327,7 +327,7 @@ print("Point:", p)
 
 **3. `order=True`：自动支持比较运算**
 
-```{code-cell} python
+```{code-cell} ipython3
 from dataclasses import dataclass
 
 @dataclass(order=True)
@@ -341,7 +341,7 @@ print("s1 < s2:", s1 < s2)
 
 **4. `__post_init__`：初始化后的处理钩子**
 
-```{code-cell} python
+```{code-cell} ipython3
 from dataclasses import dataclass, field
 
 @dataclass
@@ -359,7 +359,7 @@ print("full_name:", p.full_name)
 
 **5. 与 `__slots__` 配合节省内存**
 
-```{code-cell} python
+```{code-cell} ipython3
 from dataclasses import dataclass
 
 @dataclass(slots=True)  # Python 3.10+
@@ -379,7 +379,7 @@ print("EfficientTask:", t)
 
 `pydantic.BaseModel` 在此之上补上了**边界运行时校验**：
 
-```{code-cell} python
+```{code-cell} ipython3
 from pydantic import BaseModel, Field, ValidationError
 from typing import Literal
 
@@ -393,7 +393,7 @@ ok = CreateTaskIn(filename="report.txt", fmt="md", priority=3)
 print("ok:", ok.model_dump())
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 空字符串：被 min_length 拦截
 try:
     CreateTaskIn(filename="", fmt="txt")
@@ -402,7 +402,7 @@ except ValidationError as e:
     print("空文件名错误:", errors[0]["loc"], errors[0]["type"])
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 越界：priority 超出 [1,5] 被拦截
 try:
     CreateTaskIn(filename="a.txt", priority=10)
@@ -423,7 +423,7 @@ except ValidationError as e:
 | `max_items` / `min_items` | 列表元素数量 | `min_items=1` |
 | `description` | 字段描述（用于 API 文档） | `description="用户名"` |
 
-```{code-cell} python
+```{code-cell} ipython3
 from pydantic import BaseModel, Field
 
 class UserCreate(BaseModel):
@@ -437,7 +437,7 @@ u = UserCreate(username="zhangsan", age=25, score=95.5, tags=["admin"])
 print("合法用户:", u.model_dump())
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 非法输入：正则不匹配
 try:
     UserCreate(username="张三", age=25)  # 中文不符合正则
@@ -447,7 +447,7 @@ except ValidationError as e:
 
 ### 嵌套模型与复杂结构
 
-```{code-cell} python
+```{code-cell} ipython3
 from pydantic import BaseModel
 
 class Address(BaseModel):
@@ -475,7 +475,7 @@ print("  联系人:", profile.contact)
 
 当内置校验不够用时，可以用 `@field_validator` 或 `@model_validator`：
 
-```{code-cell} python
+```{code-cell} ipython3
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 class Order(BaseModel):
@@ -505,7 +505,7 @@ print("  数量:", order.quantity)
 print("  总价:", order.total)
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 非法数量
 try:
     Order(product="笔记本", quantity=-1, unit_price=99.9)
@@ -515,7 +515,7 @@ except ValidationError as e:
 
 ### 从字典/JSON 解析
 
-```{code-cell} python
+```{code-cell} ipython3
 from pydantic import BaseModel, Field
 
 class CreateTaskIn(BaseModel):
@@ -539,7 +539,7 @@ print("序列化为JSON:", task.model_dump_json())
 
 ### 配置项
 
-```{code-cell} python
+```{code-cell} ipython3
 from pydantic import BaseModel, ConfigDict
 
 class User(BaseModel):
@@ -555,7 +555,7 @@ u = User(name=" 张三 ", age=25)
 print("配置生效（空格被去除）:", u.model_dump())
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 传入额外字段会报错
 try:
     User(name="张三", age=25, extra_field="oops")
