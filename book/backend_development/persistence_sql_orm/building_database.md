@@ -20,7 +20,7 @@ SQLite 是 Python 标准库自带的轻量数据库，无需安装、无需服�
 
 直接把四张表建出来，这一步只做定义，不写任何数据。看建表语句比读长篇解释来得快：
 
-```{code-cell} python
+```{code-cell} ipython3
 import sqlite3
 
 conn = sqlite3.connect(":memory:")
@@ -78,7 +78,7 @@ print("tables:", tables)
 
 光看声明不够。约束到底会不会拦人？写几条违反约束的插入语句试一下：
 
-```{code-cell} python
+```{code-cell} ipython3
 # 先插入一条正常数据做基础
 conn.execute("INSERT INTO teacher VALUES (?, ?, ?)", ("T001", "李国华", "理科楼301"))
 conn.execute("INSERT INTO student VALUES (?, ?, ?)", ("20240101", "张三", "计算机"))
@@ -87,7 +87,7 @@ conn.execute("INSERT INTO enrollment VALUES (?, ?, ?, ?)", ("20240101", "C101", 
 conn.commit()
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 外键拦截：选课引用一个不存在的学生
 try:
     conn.execute("INSERT INTO enrollment VALUES (?, ?, ?, ?)", ("20240999", "C101", 90, "2025春"))
@@ -98,7 +98,7 @@ except sqlite3.IntegrityError as e:
     conn.rollback()
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 外键拦截：课程引用一个不存在的教师
 try:
     conn.execute("INSERT INTO course VALUES (?, ?, ?, ?)", ("C999", "离散数学", 3, "T999"))
@@ -109,7 +109,7 @@ except sqlite3.IntegrityError as e:
     conn.rollback()
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 联合主键拦截：同一学生同一课程重复选课
 try:
     conn.execute("INSERT INTO enrollment VALUES (?, ?, ?, ?)", ("20240101", "C101", 70, "2025春"))

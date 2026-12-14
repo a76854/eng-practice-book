@@ -73,7 +73,7 @@ WHERE 是四句共有的关键，它圈定操作作用在哪些行上。不带 W
 
 先准备好四张表和示例数据，后续查询都基于这些数据运行：
 
-```{code-cell} python
+```{code-cell} ipython3
 import sqlite3
 
 conn = sqlite3.connect(":memory:")
@@ -180,7 +180,7 @@ with conn:
 
 顺序是固定的。一条查询从左到右读下来，就是一道一道筛下去：
 
-```{code-cell} python
+```{code-cell} ipython3
 rows = conn.execute("""
 SELECT * FROM enrollment WHERE course_id = 'C101' ORDER BY score DESC LIMIT 2
 """).fetchall()
@@ -204,7 +204,7 @@ print([dict(r) for r in rows])
 
 聚合常和 GROUP BY 配合：先按某列分组，再对每组做聚合。统计每门课的选课人数与平均分：
 
-```{code-cell} python
+```{code-cell} ipython3
 rows = conn.execute("""
 SELECT course_id, COUNT(*) AS cnt, AVG(score) AS avg_score
 FROM enrollment GROUP BY course_id ORDER BY cnt DESC
@@ -220,7 +220,7 @@ print([dict(r) for r in rows])
 
 INNER JOIN 是交集，只返回两边都匹配的行。先看它如何拼出完整视图：
 
-```{code-cell} python
+```{code-cell} ipython3
 rows = conn.execute("""
 SELECT s.name, c.title, t.name AS teacher
 FROM enrollment e
@@ -237,7 +237,7 @@ print([dict(r) for r in rows])
 
 LEFT JOIN 保左全：左表全部行都保留，右表没有匹配的填空值。它和 INNER JOIN 的差别很直观：
 
-```{code-cell} python
+```{code-cell} ipython3
 inner = conn.execute("""
 SELECT s.name, COUNT(*) AS cnt
 FROM student s
@@ -261,7 +261,7 @@ print("LEFT JOIN 保留没选课的学生:", [dict(r) for r in left])
 
 WHERE 的条件除了常量，还可以是另一条查询的结果。子查询就是把查询当值用。典型场景是 EXISTS，判断“是否存在满足条件的行”：
 
-```{code-cell} python
+```{code-cell} ipython3
 rows = conn.execute("""
 SELECT name FROM student s
 WHERE EXISTS (
@@ -287,7 +287,7 @@ print([r["name"] for r in rows])
 
 SQLite 用 EXPLAIN QUERY PLAN 告诉你一条查询会怎么执行：是走索引定位，还是整表扫描。
 
-```{code-cell} python
+```{code-cell} ipython3
 for label, sql in [
     ("按学号查（有索引）", "SELECT * FROM enrollment WHERE student_id = '20240101'"),
     ("按成绩查（无索引）", "SELECT * FROM enrollment WHERE score >= 85"),

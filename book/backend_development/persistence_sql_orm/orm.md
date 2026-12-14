@@ -117,7 +117,7 @@ SQLAlchemy 恰好把后两层都提供了：Core 是底座，负责把 Python �
 
 用 5.1 的例子数据，把"分数大于 80 的学生与课程"跑两遍：一遍手写 SQL，一遍 ORM。先跑 SQL 版：
 
-```{code-cell} python
+```{code-cell} ipython3
 import sqlite3
 
 conn = sqlite3.connect(":memory:")
@@ -150,7 +150,7 @@ assert len(rows) == 2
 
 SQL 版把表名、字段名、JOIN 条件全部写进字符串，查询怎么执行一目了然。下面用 ORM 定义同样的表结构并灌入同样的数据：
 
-```{code-cell} python
+```{code-cell} ipython3
 from sqlalchemy import create_engine, String, ForeignKey, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 
@@ -192,7 +192,7 @@ print("tables:", sorted(Base.metadata.tables))
 
 表结构定义在模型类里，灌数据变成了创建 Python 对象，表名、字段名只出现一次。最后用 ORM 跑同一个查询：
 
-```{code-cell} python
+```{code-cell} ipython3
 with Session(engine) as session:
     rows = session.execute(
         select(Student.name, Course.title, Enrollment.score)
