@@ -6,7 +6,9 @@ kernelspec:
 
 # 异步编程核心
 
-上一节的实测中，多线程让 10 个 I/O 任务从 1.0 秒优化到了 0.1 秒。但线程不是没有成本的。从实现层面看，线程切换涉及寄存器保存、栈切换、内核态与用户态的上下文转换，是微秒级的操作；协程切换仅需在用户空间传递一个 Python 对象，开销是纳秒级。这个数量级的差异，在 I/O 密集型的高并发场景中决定了吞吐量的上限，当并发规模从数百升至数万时，线程的调度成本和内存占用（每线程约 8 MB）会迅速成为瓶颈，而协程的轻量化机制让大规模并发成为可能。
+上一节的实测中，多线程让 10 个 I/O 任务从 1.0 秒优化到了 0.1 秒。但线程不是没有成本的。
+
+从实现层面看，线程切换涉及寄存器保存、栈切换、内核态与用户态的上下文转换，是微秒级的操作；协程切换只需在用户空间保存与恢复少量状态，开销远低于线程切换。这种开销差异，在 I/O 密集型的高并发场景中决定了吞吐量的上限：当并发规模从数百升至数万时，线程的调度成本和内存占用（每线程默认约 8 MB 栈空间）会迅速成为瓶颈，而协程的轻量化机制让大规模并发成为可能。
 
 `asyncio` 提供了一种不同的路径：**单线程、协作式调度、极低开销**。它不依赖操作系统线程，而是用一个用户态的事件循环来管理所有并发任务。
 
@@ -14,7 +16,7 @@ kernelspec:
 
 先用计时器感受 asyncio 的核心机制。
 
-```{code-cell} python
+```{code-cell} ipython3
 import asyncio
 import time
 
@@ -82,7 +84,7 @@ graph TD
 
 `async def` 定义的函数返回一个**协程对象**，而不是普通值。这个对象不会在调用时执行，需要被事件循环驱动才能运行。
 
-```{code-cell} python
+```{code-cell} ipython3
 async def fetch_data() -> str:
     return "data"
 
@@ -117,7 +119,7 @@ await some_coroutine()
 
 **Task** 是将协程包装后提交给事件循环的调度单元。它负责管理协程的执行状态，跟踪它是否完成、结果是什么、发生异常时如何传递。
 
-```{code-cell} python
+```{code-cell} ipython3
 async def slow_operation():
     await asyncio.sleep(1)
     return "计算结果"
@@ -137,7 +139,7 @@ task = asyncio.create_task(slow_operation())
 
 Future 是一个“承诺将来会有结果”的容器。它不关心结果如何产生，只负责在结果就绪时通知等待者。
 
-```{code-cell} python
+```{code-cell} ipython3
 import asyncio
 
 async def demo_future():
@@ -187,7 +189,7 @@ result = await task  # 等待 Task 完成，获取结果
 
 下面的示例展示了事件循环的调度顺序，帮助学生直观理解“协作式”的含义。
 
-```{code-cell} python
+```{code-cell} ipython3
 import asyncio
 
 async def task_a():

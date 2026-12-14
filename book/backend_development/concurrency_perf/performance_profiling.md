@@ -6,7 +6,7 @@ kernelspec:
 
 # 性能剖析方法论
 
-前四节我们讨论了线程、进程、协程、GIL、异步陷阱，这些都是“写快的工具”。但知道工具怎么用，不等于知道什么时候该用哪个工具。一个常见的错误是：在写代码之前就做“性能预判”，“这里应该用异步”、“那里应该用多进程”，然后把代码改得面目全非，最后发现这些改动对实际性能没有任何影响。
+前四节我们讨论了线程、进程、协程、GIL、异步陷阱，这些都是让代码跑得更快的工具。但知道工具怎么用，不等于知道什么时候该用哪个工具。一个常见的错误是：在写代码之前就做“性能预判”，“这里应该用异步”、“那里应该用多进程”，然后把代码改得面目全非，最后发现这些改动对实际性能没有任何影响。
 
 这节讲的是**如何让证据替代猜测**。
 
@@ -41,7 +41,7 @@ python -m timeit 'for i in range(1000): pass'
 
 **代码内用法**：
 
-```{code-cell} python
+```{code-cell} ipython3
 import timeit
 
 # 测试列表推导 vs 生成器表达式
@@ -59,7 +59,7 @@ print(f"差异: {(list_comp / gen_expr):.2f}x")
 
 当程序慢的时候，你需要知道的是：**时间花在哪了**。`cProfile` 记录每一次函数调用的次数和耗时，生成一个“热点列表”。
 
-```{code-cell} python
+```{code-cell} ipython3
 import cProfile
 import pstats
 import io
@@ -179,7 +179,7 @@ SELECT * FROM orders WHERE user_name LIKE '%张三%';
 
 `cProfile` 是函数级别定位热点的方法。有时瓶颈不在函数入口，而在函数内部的某几行代码。**`line_profiler`** 提供了按行计时的能力。
 
-```{code-cell} python
+```{code-cell} ipython3
 # 安装: uv add --dev line-profiler
 import time
 

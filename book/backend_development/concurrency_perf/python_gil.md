@@ -44,7 +44,7 @@ graph TD
 
 下面用实际代码验证 GIL 对 CPU 密集型任务的影响。
 
-```{code-cell} python
+```{code-cell} ipython3
 import time
 import threading
 from multiprocessing import Pool
@@ -88,7 +88,7 @@ def run_multiprocessing(n: int, repeat: int = 4) -> float:
     return time.perf_counter() - t0
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 n = 5_000_000
 repeat = 4
 
@@ -108,7 +108,7 @@ print(f"多进程 / 串行: {t_mp / t_serial:.2f}x")
 
 同样的机器，换成 I/O 密集型任务，结果截然不同。
 
-```{code-cell} python
+```{code-cell} ipython3
 import time
 import threading
 from multiprocessing import Pool
@@ -141,7 +141,7 @@ def run_multiprocessing_io(repeat: int = 10, delay: float = 0.1) -> float:
     return time.perf_counter() - t0
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 repeat = 10
 delay = 0.1
 
