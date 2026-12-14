@@ -4,7 +4,7 @@ kernelspec:
   display_name: Python 3 (book)
 ---
 
-# Vue3 机制与状态
+# Vue3 核心机制与状态设计
 
 > **本章学习目标**
 > - 能写一个最小的 Vue 页面，说清"改数据、页面自动变"是怎么回事

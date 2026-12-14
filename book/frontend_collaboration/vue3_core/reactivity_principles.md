@@ -71,7 +71,7 @@ const results = ref([{ title: 'Pydantic 文档', url: 'https://docs.pydantic.dev
 
 ## 用 computed 算派生值
 
-有些值不用单独存，而是由别的值算出来。比如"结果条数"：
+有些值不需要单独存储，由别的值计算得到。比如"结果条数"：
 
 ```javascript
 import { computed, ref } from 'vue'
