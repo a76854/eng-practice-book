@@ -6,7 +6,7 @@ kernelspec:
 
 # 综合实战
 
-前几章各自交付了一件工具：第 3 章给了分层组织与可替换依赖，第 4 章给了 HTTP 的契约与状态码，第 5 章给了持久化与参数化 SQL，第 6 章给了性能优化视角。本节用一个文档查询应用，把"外部搜索、HTTP、持久化"串成一条完整链路：看一个 `GET /api/search` 如何穿过框架调用搜索服务，一条数据如何存入数据库。
+前面分别备好了分层组织与可替换依赖、HTTP 的契约与状态码、持久化与参数化 SQL，以及性能优化的视角。本节用一个文档查询应用，把“外部搜索、HTTP、持久化”串成一条完整链路：看一个 `GET /api/search` 如何穿过框架调用搜索服务，一条数据如何存入数据库。
 
 ```{mermaid}
 flowchart LR
@@ -55,7 +55,7 @@ print("models ready:", Document.__name__)
 
 模型与接口就位。两种数据来源各自一个抽象，这是本节的骨架：搜索与收藏可以独立替换、独立测试。
 
-## Repository 层
+## 搜索仓库
 
 这一层把"搜索"抽象成一次调用。基于 WebSearch 的 HTTP API 检索，把网页结果整理成 `Document`；未配置 key 时返回空。
 
@@ -83,7 +83,7 @@ repo = WebSearchRepository(os.environ.get("WEBSEARCH_API_KEY", ""))
 print("repository ready:", type(repo).__name__)
 ```
 
-## FavoriteRepository 层
+## 收藏仓库
 
 收藏不能只活在内存里，进程一退出就没了。这一层用标准库 `sqlite3` 实现持久化，沿用第 5 章的参数化占位符，`doc_id` 上挂 `PRIMARY KEY`，把"不重复收藏"从业务规则变成数据库门卫。
 
@@ -254,10 +254,11 @@ print("收藏已持久化到 SQLite")
 
 一个 `GET /api/search` 从 TestClient 发出，经路由层翻译、服务层编排、搜索返回结果；一条 `POST /api/favorites` 落进 SQLite，从数据库层也能查回。
 
-## 朝花夕拾
+## 小结
 
-| 章节 | 这一节用到了什么 |
+| 视角 | 这一节用到了什么 |
 |---|---|
-| 第3章 分层 | Controller 薄、Service 厚、依赖抽象沿边界替换（DocumentRepository 与 FavoriteRepository）|
-| 第4章 HTTP | GET 查询、POST 创建，状态码表达责任（200 / 201 / 409）|
-| 第5章 持久化 | 参数化 SQL 防注入，`PRIMARY KEY` 约束在库层兜底收藏不重复 |
+| 分层 | Controller 薄、Service 厚、依赖抽象沿边界替换（DocumentRepository 与 FavoriteRepository）|
+| HTTP | GET 查询、POST 创建，状态码表达责任（200 / 201 / 409）|
+| 持久化 | 参数化 SQL 防注入，`PRIMARY KEY` 约束在库层兜底收藏不重复 |
+| 并发视角 | 本节调用均为串行，便于跟读；多源聚合需要提速时，再按并发模型的选型引入并行 |
