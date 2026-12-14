@@ -6,87 +6,235 @@ kernelspec:
 
 # 模板与指令
 
-第 8 章的文档搜索样例里，把搜索结果塞进页面的代码长这样：`document.createElement("li")`、`li.appendChild(a)`，一条结果要写好几行牵线，五条结果就是一大堆。这一节要解决的，就是怎么把这些"手动牵线"的活，换成一句声明。
+上一节的页面里，`{{ name }}` 负责显示值，`@click` 负责响应点击。这一节把这些写法认全，一共六样：插值、属性绑定、事件绑定、条件渲染、列表渲染、双向绑定。每样都给一个能直接放进 `.vue` 文件的例子。
 
-上一节认识了 Vue 3 的轮廓，知道它是声明式的：我们负责描述数据长什么样，把"数据怎么变成界面"交给框架。这一节把"声明式"三个字落到最实在的地方，也就是模板。它一共六样东西：插值、属性绑定、事件绑定、条件渲染、列表渲染、双向绑定。顺序也不是随便排的：先有"值放到哪"（插值、绑定），再有"放不放、放几个"（条件、循环），最后是"用户能不能改"（`v-model`）。
+## 插值
 
-## 插值与绑定
-
-模板里最常见的动作，就是把一个 JavaScript 值显示到页面上。有两种位置：夹在标签文字中间的，用 `{{ }}` 插值；填在标签属性里的，用 `v-bind`。
+把值显示在标签中间，用双大括号：
 
 ```vue
+<script setup>
+import { ref } from 'vue'
+
+const doc = ref({
+  title: 'Pydantic 文档',
+  source: 'docs.pydantic.dev',
+  content: 'Pydantic 用类型标注校验数据，是 FastAPI 的请求模型基础。',
+})
+</script>
+
 <template>
-  <h1>{{ result.title }}</h1>
-  <span>{{ result.source }}</span>
-  <a :href="result.url">查看原文</a>
+  <h2>{{ doc.title }}</h2>
+  <p>{{ doc.source }}</p>
+  <p>{{ doc.content.slice(0, 20) }}...</p>
+  <p>{{ doc.content.length }} 字</p>
 </template>
 ```
 
-`{{ }}` 里放的是 JavaScript 表达式，`result.title` 一变化，这一处文字自动跟着换。属性里则不能写 `href="result.url"`，那样只会得到字面字符串 `"result.url"`；要取变量的值，得用 `v-bind:href="result.url"`，简写成 `:href="result.url"`。这个 `:` 是 `v-bind` 的简写，用得最勤。读前端代码时看到 `:xxx="..."`，就知道是在"把变量的值绑到这个属性上"。
+`{{ }}` 里可以写表达式：
+
+| 写法 | 结果 |
+|---|---|
+| `{{ 1 + 2 }}` | `3` |
+| `{{ doc.title }}` | 变量的值 |
+| `{{ doc.content.length }}` | 内容的字数 |
+| `{{ doc.content.slice(0, 20) }}` | 截取前 20 个字 |
+
+不能写 `if`、`for` 这类语句。需要条件就用后面讲的 `v-if`，需要循环就用 `v-for`。
+
+## 属性绑定
+
+把值绑到标签属性上，用 `v-bind`，简写是一个冒号：
+
+```vue
+<template>
+  <a :href="doc.url">查看原文</a>
+  <img :src="doc.cover" :alt="doc.title" />
+  <button :disabled="loading">搜索</button>
+</template>
+```
+
+写成 `href="doc.url"` 只会得到字面字符串 `doc.url`；写成 `:href="doc.url"` 才是取变量的值。
+
+样式也可以绑。`:class` 接收一个对象，键是类名，值是是否启用：
+
+```vue
+<template>
+  <span :class="{ active: doc.source === 'docs.pydantic.dev' }">
+    {{ doc.source }}
+  </span>
+  <p :style="{ color: loading ? 'gray' : 'black' }">状态</p>
+</template>
+```
+
+`doc.source === 'docs.pydantic.dev'` 为真时，`active` 这个类才会加上去。
 
 ## 事件绑定
 
-值能显示还不够，还要能响应用户的操作。`v-on` 把事件挂到元素上，简写是一个 `@`：
+响应用户操作，用 `v-on`，简写是一个 `@`：
 
 ```vue
+<script setup>
+import { ref } from 'vue'
+
+const count = ref(0)
+
+function search(keyword) {
+  console.log('搜索：', keyword)
+}
+</script>
+
 <template>
-  <button @click="search">搜索</button>
-  <input @input="onQueryInput" />
+  <button @click="count++">加一</button>
+  <button @click="search('pydantic')">搜 Pydantic</button>
+  <input @keyup.enter="search('fastapi')" placeholder="回车搜索" />
 </template>
 ```
 
-`@click="search"` 是 `v-on:click="search"` 的简写。读前端代码时，`@` 开头的属性都是"这个元素发生了什么事件、去调哪个方法"。属性和事件是成对出现的：`:` 管数据怎么进标签，`@` 管用户的动作怎么回给逻辑。
+`@click="search('pydantic')"` 可以直接传参数。`@keyup.enter` 表示只响应回车键。
+
+常用修饰符：
+
+| 修饰符 | 作用 | 例子 |
+|---|---|---|
+| `.prevent` | 阻止默认行为 | `@submit.prevent="save"` |
+| `.stop` | 阻止事件冒泡 | `@click.stop="select"` |
+| `.once` | 只触发一次 | `@click.once="start"` |
+| `.enter` | 只响应回车 | `@keyup.enter="search"` |
 
 ## 条件渲染
 
-搜索页有三种状态：加载中、出错、搜出了结果。同一块区域，不同状态该显示不同的内容。`v-if` 按条件决定"要不要渲染这个元素"：
+按条件决定显示哪一块，用 `v-if`：
 
 ```vue
+<script setup>
+import { ref } from 'vue'
+
+const loading = ref(false)
+const error = ref('')
+const results = ref([
+  { title: 'Pydantic 文档', url: 'https://docs.pydantic.dev' },
+])
+</script>
+
 <template>
-  <p v-if="loading">加载中...</p>
-  <p v-else-if="error">搜索失败：{{ error }}</p>
+  <p v-if="loading">加载中</p>
+  <p v-else-if="error">出错了：{{ error }}</p>
   <ul v-else>
-    <li v-for="r in results" :key="r.url">{{ r.title }}</li>
+    <li v-for="doc in results" :key="doc.url">{{ doc.title }}</li>
   </ul>
 </template>
 ```
 
-`v-if` / `v-else-if` / `v-else` 是一条链，按顺序判断，第一个为真的就渲染，其余都不渲染。它和 `v-show` 的区别值得记一笔：`v-if` 是"不满足就不放进 DOM"，切换时元素真正消失；`v-show` 是"放进 DOM 但用样式藏起来"，切换只是改样式。频繁切换用 `v-show` 更省，一般场景用 `v-if` 即可。
+`v-if`、`v-else-if`、`v-else` 是一条链，从上往下判断，第一个成立的就显示，后面都不再判断。
+
+另有一个 `v-show`，用法一样，区别在实现：
+
+| 指令 | 不满足条件时 | 适合 |
+|---|---|---|
+| `v-if` | 元素从页面里移除 | 不常切换的内容 |
+| `v-show` | 元素还在，只是藏起来 | 频繁切换的内容 |
 
 ## 列表渲染
 
-一份搜索结果是一个列表：一次搜索返回多条文档，就要把一个模板套到数组的每一项上。`v-for` 就是"照着模板，把数组的每一项各渲染成一份"：
+把数组的每一项渲染成一份，用 `v-for`：
 
 ```vue
+<script setup>
+import { ref } from 'vue'
+
+const results = ref([
+  { title: 'Pydantic 文档', source: 'docs.pydantic.dev' },
+  { title: 'FastAPI 教程', source: 'fastapi.tiangolo.com' },
+])
+</script>
+
 <template>
-  <li v-for="r in results" :key="r.url">
-    <a :href="r.url">{{ r.title }}</a>
-    <span>{{ r.source }}</span>
-  </li>
+  <ul>
+    <li v-for="(doc, index) in results" :key="doc.url">
+      {{ index + 1 }}. {{ doc.title }}（{{ doc.source }}）
+    </li>
+  </ul>
 </template>
 ```
 
-`v-for="r in results"` 读作"把 `results` 数组中的每一项依次命名为 `r`，并为每项渲染一个 `<li>`"。后面那个 `:key` 不能省：Vue 靠它区分"哪个 `<li>` 对应数组的哪一项"，列表增删时才知道该刷新谁、该复用谁。省掉或写个恒定的值，列表一打乱顺序，页面上往往会出现内容张冠李戴的怪相。这是读列表渲染代码时最该多看一眼的地方。
+`v-for="(doc, index) in results"` 读作"把 `results` 的每一项依次叫 `doc`，下标叫 `index`"。
+
+也能遍历对象：
+
+```vue
+<template>
+  <p v-for="(value, key) in doc" :key="key">{{ key }}：{{ value }}</p>
+</template>
+```
+
+`:key` 不能省。Vue 靠它区分"这一行对应数组的哪一项"，列表增删时才知道该复用谁。省掉或写成固定值，列表一变动，页面上就可能出现内容错位。
 
 ## 双向绑定
 
-前面说的都是"数据往页面流"，可搜索框是"用户也能改数据"。一个搜索框要做的无非是两件事：把 `query` 的当前值显示进输入框，再在用户改动时把新值写回 `query`。这两件事分别对应 `:value` 和 `@input`，Vue 用 `v-model` 把它们合并成一行：
+输入框既要显示 `keyword`，又要把用户的输入写回 `keyword`，用 `v-model` 一行搞定：
 
 ```vue
+<script setup>
+import { ref } from 'vue'
+
+const keyword = ref('')
+const size = ref('10')
+const onlyDocs = ref(false)
+</script>
+
 <template>
-  <!-- v-model 一行，等价于下面注释掉的两行 -->
-  <input v-model="query" />
-  <!-- <input :value="query" @input="query = $event.target.value" /> -->
+  <input v-model="keyword" placeholder="输入关键词" />
+  <select v-model="size">
+    <option value="5">5 条</option>
+    <option value="10">10 条</option>
+  </select>
+  <label><input type="checkbox" v-model="onlyDocs" /> 只看文档</label>
+  <p>关键词：{{ keyword }}，条数：{{ size }}，只看文档：{{ onlyDocs }}</p>
 </template>
 ```
 
-所以 `v-model` 叫"双向绑定"：值是双向流动的，数据流向输入框，用户的改动也流回数据。表单里凡是"用户能改的输入"，基本都用 `v-model`。它不是新魔法，只是 `:value` 与 `@input` 这对老搭档的语法糖。
+`v-model` 等价于"把值绑到 `:value`，再监听 `@input` 写回去"，所以叫双向绑定。表单里的输入框、下拉框、复选框都用它。
+
+常用修饰符：
+
+| 修饰符 | 作用 |
+|---|---|
+| `.trim` | 自动去掉首尾空格 |
+| `.number` | 把输入转成数字 |
+| `.lazy` | 输入框失焦时才更新，而不是每敲一个字都更新 |
+
+## 常用指令速查
+
+| 写法 | 作用 | 例子 |
+|---|---|---|
+| `{{ }}` | 显示值 | `{{ doc.title }}` |
+| `:href` | 绑定属性 | `:href="doc.url"` |
+| `:class` | 按条件加类名 | `:class="{ active: isActive }"` |
+| `@click` | 绑定事件 | `@click="search"` |
+| `v-if` / `v-show` | 条件显示 | `v-if="loading"` |
+| `v-for` | 渲染列表 | `v-for="doc in results"` |
+| `v-model` | 双向绑定 | `v-model="keyword"` |
+
+## 常见错误
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| `{{ }}` 原样显示 | 写在了 Vue 接管范围之外 | 放进 `#app` 或 `.vue` 的 `<template>` 内 |
+| 属性值是字符串 `doc.url` | 漏了冒号 | 改成 `:href="doc.url"` |
+| 列表变动后内容错位 | `:key` 用了下标或固定值 | 用数据里唯一且稳定的字段 |
+| `v-if` 和 `v-for` 写在同一标签 | 优先级容易混淆 | 外层用 `<template v-for>` 包一层，或先过滤再渲染 |
+| 输入框改不动 | `v-model` 绑到了只读的 `computed` | 绑回 `ref` |
+
+## 动手改一改
+
+1. 给结果列表加一列"来源"，用 `:class` 让来源等于 `docs.pydantic.dev` 的那一行变灰。
+2. 把搜索框改成 `v-model.trim`，在页面下方实时显示去掉空格后的关键词。
+3. 用 `v-if` 加一个"结果为空"的提示，条件是 `results.length === 0`。
 
 ## 本节小结
 
-- 模板是 Vue 的取值规则表：我们声明每个位置取哪个值、什么时候渲染，具体怎么改 DOM 交给框架。
-- `{{ }}` 插值把值放进文字，`v-bind`（简写 `:`）把值绑进属性，`v-on`（简写 `@`）把事件挂到元素。
-- `v-if` 按条件决定是否渲染、`v-show` 用样式隐藏；`v-for` 挨项渲染列表，`:key` 区分每项身份，不能省。
-- `v-model` 是 `:value` 加 `@input` 的语法糖，专用于"用户能改的输入"，让值与输入双向同步。
-
-金句：模板把"哪一格放什么数据"写成了一张声明，剩下那半屏的手动 DOM 操作，从你改数据的那一刻起就不再是你的活。
+- `{{ }}` 把值放进文字，`v-bind`（简写 `:`）把值绑进属性，`v-on`（简写 `@`）把事件挂到元素上。
+- `v-if` 按条件决定是否渲染，`v-show` 只是隐藏；`v-for` 逐项渲染列表，`:key` 用来区分每一项。
+- `v-model` 是"绑值 + 监听输入"的合并写法，专用于用户能改的输入，还能加 `.trim`、`.number` 等修饰符。
+- 模板里的表达式只算值，不做流程控制；流程控制交给 `v-if` 与 `v-for`。

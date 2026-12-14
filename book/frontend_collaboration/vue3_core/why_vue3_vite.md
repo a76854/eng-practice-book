@@ -4,128 +4,163 @@ kernelspec:
   display_name: Python 3 (book)
 ---
 
-# Vue 3 与 Vite
+# 第一个 Vue 页面
 
-上一节对比了三大框架。这里我们不争论谁更好，本书选择 Vue 3，配套的构建工具是 Vite，讲解一下前端
+这一节不装任何工具，先写一个能点的页面，再逐行解释它为什么能自动更新。看完这一节，你应该能独立改出一个"加一、减一、清零"的计数器。
 
-本节不考虑选型，不讨论哪个框架更好^[小孩子才做选择，我全都要]，有什么优势，就是简单介绍一下Vue3（读法view three^[如果你熟悉拼读的话，你能猜到vue的读音同view]），它有哪些能力、怎么组织代码、需要什么工具才能跑起来。后面的其他事情，只能靠各位读者自己探索了。
+## 先跑起来
 
-## Vue 3 入门
+新建一个文件 `hello.html`，把下面整段粘进去：
 
-Vue 3 是一个用于构建用户界面的 JavaScript 框架。它的核心思想很简单：用**声明式**的方式描述界面长什么样，把数据如何变成界面交给框架自动维护。一个最小组件长这样：
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>第一个 Vue 页面</title>
+  <style>
+    body { font-family: sans-serif; padding: 24px; }
+    button { padding: 6px 14px; margin-right: 8px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <p>你好，{{ name }}</p>
+    <p>点了 {{ count }} 次</p>
+    <button @click="increase">点我</button>
+    <button @click="reset">清零</button>
+  </div>
 
-```vue
-<!-- 一个单文件组件（SFC）：模板、逻辑、样式同处一个 .vue 文件 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref } = Vue
 
-<!--声明逻辑-->
-<script setup>
-import { ref } from 'vue'
-const count = ref(0)
-</script>
+    createApp({
+      setup() {
+        const name = ref('Vue')
+        const count = ref(0)
 
-<!--这部分用于声明排版-->
-<template>
-  <button @click="count++">点了 {{ count }} 次</button>
-</template>
+        function increase() {
+          count.value++
+        }
 
-<!--下面的声明样式-->
-<style scoped>
-button { padding: 8px 16px; }
-</style>
+        function reset() {
+          count.value = 0
+        }
+
+        return { name, count, increase, reset }
+      },
+    }).mount('#app')
+  </script>
+</body>
+</html>
 ```
 
-围绕这个最小例子，可以看出 Vue 3 的几项核心特性：
+双击用浏览器打开。你应该看到两行文字和两个按钮：
 
-| 特性 | 解决什么 | 在上例中的体现 |
-| --- | --- | --- |
-| 单文件组件（SFC） | 一个组件一个文件，模板、逻辑、样式聚在一处 | `<template>` 与 `<script>` 同在一个 `.vue` 文件^[当然，vue3的开发者不傻，为了工程的可维护性，肯定能拆分，分别定义然后import。这里就是一个示例] |
-| 声明式渲染 | 只描述什么数据长什么样，不手写 DOM | `{{ count }}` 声明了这里显示计数的值 |
-| 响应式 | 数据一变，界面自动更新，无需手动同步 | `count++` 后按钮文字自动跟着变 |
-| 组件化 | 把界面拆成可复用的部件，用 props/emit 通信 | 这个按钮组件可被反复引用 |
-| 指令 | 用 `v-if`/`v-for`/`v-model` 表达条件、循环、双向绑定 | `@click` 绑定了点击事件 |
+1. 第一行显示"你好，Vue"。
+2. 第二行显示"点了 0 次"。
+3. 点"点我"，数字加一；点"清零"，回到 0。
 
-这些特性共同把命令式地改 DOM升维成声明式地描述状态到视图。这就是框架在上一个演进阶段解决的核心问题。
+整个过程没有 `getElementById`，也没有 `innerHTML`。页面上的数字是跟着 `count` 自己变的。
 
-## 组合式 API
+## 三块代码的分工
 
-Vue 3 提供两种组织组件逻辑的方式：选项式 API 与组合式 API。
+这份文件可以分成三块，对应 Vue 的三个基本概念：
 
-选项式 API 按选项切分：数据、方法、计算属性分别散落在 `data`、`methods`、`computed` 三块里。单个功能好读，但一个组件同时管输入搜索、请求结果、加载状态时，同一个关注点的逻辑就被选项割裂到文件各处。
+| 区块 | 代码 | 作用 |
+|---|---|---|
+| 模板 | `<div id="app">` 里的内容 | 描述页面长什么样，用 `{{ }}` 取值、用 `@click` 绑事件 |
+| 逻辑 | `setup()` 里 | 定义数据（`ref`）与函数（`increase`、`reset`） |
+| 挂载 | `.mount('#app')` | 把逻辑接到模板上，接哪个元素由选择器决定 |
 
-组合式 API 反过来按关注点收拢：把同一件事的状态与逻辑放进一个组合函数，复用靠普通函数而非混入。对照如下：
+`<script src="...vue.global.js">` 这一行从网上加载 Vue 本身。它必须在你自己那段 `<script>` 之前，否则会报 `Vue is not defined`。
+
+## 逐行看这个页面
+
+| 代码 | 作用 |
+|---|---|
+| `<div id="app">` | 挂载点，Vue 只接管这个元素内部 |
+| `{{ name }}` | 插值，把变量的值放进页面 |
+| `{{ count }}` | 同上，值变了这里会自动更新 |
+| `@click="increase"` | 点击时调用 `increase` 函数 |
+| `createApp({...})` | 创建一个 Vue 应用 |
+| `setup()` | 写数据与函数的地方 |
+| `ref(0)` | 把值包成响应式的，改了页面会跟着变 |
+| `return {...}` | 把模板要用的东西交出去 |
+| `.mount('#app')` | 把应用挂到 `#app` 这个元素上 |
+
+两个新手最容易卡住的地方：
+
+1. **模板里写 `count`，JavaScript 里写 `count.value`。** `ref` 返回的是一个盒子，`.value` 是盒子里的值。模板由 Vue 解析，会自动拆盒子；你自己写的代码不会，所以 `.value` 不能省。
+2. **`setup()` 里定义的变量和函数，必须 `return` 出去。** 不返回，模板就看不到，页面上会原样显示 `{{ count }}` 或者点击没反应。
+
+## 与手写 DOM 的区别
+
+同样做"点一下加一"，不用 Vue 要这样写：
 
 ```javascript
-// 选项式（Vue 2 风格）：同一关注点「文档搜索」被选项割裂到各处
-export default {
-  data() { return { query: '', results: [], loading: false } },
-  methods: { async search() { /* 拉取逻辑 */ } },
-}
+let count = 0
+const label = document.querySelector('#count')
+const button = document.querySelector('#add')
+
+button.addEventListener('click', () => {
+  count += 1
+  label.textContent = `点了 ${count} 次`
+})
 ```
 
-```javascript
-// 组合式（Vue 3 风格）：按关注点收拢，可抽成 useSearch()
-import { ref } from 'vue'
+这段代码里，"改数据"和"改页面"是两件事，每次都要写两遍，漏一句界面就不对。如果再加一个"清零"按钮，就得再写一遍 `label.textContent = ...`。
 
-function useSearch() {
-  const query = ref('')
-  const results = ref([])
-  const loading = ref(false)
+Vue 里只有一件事：改 `count`。页面上的 `{{ count }}` 自己变，加几个按钮都一样。
 
-  async function search() {
-    loading.value = true
-    results.value = await fetch(`/api/search?q=${query.value}`).then(r => r.json())
-    loading.value = false
-  }
+## 动手改一改
 
-  return { query, results, loading, search }
-}
-// 组件里一行引入：const { query, results, loading, search } = useSearch()
+改完刷新浏览器，立刻能看到结果，这是熟悉语法最快的方式：
+
+1. 把 `name` 的初始值改成你自己的名字。
+2. 加一个"减一"按钮，点击时执行 `count.value--`。
+3. 把第二行改成"已点击 {{ count }} 次"，观察刷新后文字是否跟着变。
+
+## 建一个正式项目
+
+单个 HTML 文件适合试手，正式项目用 `.vue` 文件组织，由 Vite 构建。建项目只要一条命令：
+
+```bash
+npm create vue@latest doc-search-frontend
+cd doc-search-frontend
+npm install
+npm run dev
 ```
 
-同一套文档搜索逻辑，组合式把它收进了一个便于复制与测试的 `useSearch()`。当它要跨组件复用时，前者要复制一堆散落的字段，后者只需调用同一个函数。`ref` 包装出一个响应式数据，普通函数收拢同一关注点的逻辑，一行引入就能复用整套搜索能力。
+命令会问一串选项，初学可以全部选 No，用到路由和 Pinia 时再回来勾选。启动后终端会给一个地址，通常是 `http://localhost:5173/`，打开就能看到默认页面。
 
-## Proxy 响应式
+生成的项目里，先认识六个位置：
 
-响应式是数据一变界面自动变的幕后在起作用的东西。Vue 2 用 `Object.defineProperty` 拦截属性，但有两个盲区：对象新增属性时追踪不到、数组通过索引改值时也追踪不到，需要 `Vue.set` 之类的补丁。Vue 3 改用 Proxy 代理整个对象，任何属性读写都能被拦截，新增属性、数组索引统统不再需要补丁。
+| 路径 | 放什么 |
+|---|---|
+| `index.html` | 页面骨架，只有一个空的挂载点 |
+| `src/main.js` | 入口：创建应用，挂载路由与状态库 |
+| `src/App.vue` | 根组件，所有页面都装在它里面 |
+| `src/views/` | 页面级组件，一个页面一个文件 |
+| `src/components/` | 可复用的小组件 |
+| `src/assets/` | 图片、样式等静态资源 |
 
-```javascript
-// Vue 2 的盲区需要补丁
-// this.results[0] = newResult           // 视图不更新
-// this.$set(this.results, 0, newResult) // 必须显式补丁
+`npm run dev` 启动开发服务器，改代码浏览器立即刷新；`npm run build` 生成上线用的静态文件，产物在 `dist/`。整个前端开发过程，基本就围绕这两条命令。
 
-// Vue 3 的 Proxy 代理整个对象
-// state.results[0] = newResult          // 视图自动更新，无需补丁
-```
+## 常见错误
 
-响应式背后的完整实现，放到后续的响应式原理一节展开。这里只需记住一句结论：代理整个对象，比逐个属性打补丁更不易漏。
-
-## Vite 与构建
-
-浏览器不认识 `.vue` 文件，也不懂 `import` 来的依赖要从哪里解析，更不会自己压缩、摇树以缩小体积。所以前端源码不能直接丢给浏览器，必须经过一道构建。Vite 就是承担这道工序的工具。
-
-它把开发期与生产期拆成两条策略：
-
-```json
-# package.json 的脚本分工（示意）
-"scripts": {
-  "dev": "vite",                              # 开发期：按需服务
-  "build": "vue-tsc --noEmit && vite build",  # 生产期：类型检查 + 打包
-  "preview": "vite preview"                   # 本地预览构建产物
-}
-```
-
-| 阶段 | 策略 | 目标 |
-| --- | --- | --- |
-| 开发期 | 浏览器原生 ESM 按需转译单文件 + esbuild 预构建依赖 | 改一行、瞬时可见 |
-| 生产期 | Rollup 做 tree-shaking 与分包 | 产物最小、可缓存 |
-
-开发期像咖啡馆现磨：你要哪一杯就磨哪一杯，依赖是提前备好的材料；生产期像工厂灌装：统一优化、去冗余、分包装箱。传统构建工具把两件事都用先打包再服务一条流水线做，改一行也要重新增量打包整个 bundle，Vite 则把两条拆开，这是它在开发期明显更快的原因。
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| 页面直接显示 `{{ name }}` | Vue 没加载，或 `<script>` 顺序写反 | 看控制台有没有 `Vue is not defined` |
+| 点按钮没反应 | 函数没 `return`，或名字写错 | 检查 `return` 列表与 `@click` 的名字 |
+| 数字不变 | 改的是 `count` 而不是 `count.value` | 在 JavaScript 里补上 `.value` |
+| 整页空白 | 挂载点选择器写错 | `mount('#app')` 要和 `id="app"` 对上 |
 
 ## 本节小结
 
-- 本书以一个具体框架（Vue 3）为载体来讲前端：用声明式描述界面、用响应式自动同步，把状态到视图交给框架。
-- Vue 3 的核心特性是单文件组件、声明式渲染、响应式、组件化与指令，它们共同把手改 DOM升维成描述状态到视图。
-- 组合式 API 按关注点组织代码，用 `ref` 与 `computed` 把可复用逻辑收进普通函数，替代按选项割裂的写法。
-- 前端源码不能直接被浏览器运行，所以需要 Vite：开发期按需转译、图快，生产期打包优化、图小。
-
-学框架的最好方式不是比较它，而是把它用熟；用一个具体的框架，把状态如何变成视图这一件事练透，换到任何一个框架都能举一反三。
+- Vue 的写法是"改数据，页面自己变"，不再手写 DOM 同步。
+- 一个页面由 `createApp` 创建、`setup` 提供数据与函数、`mount` 挂到某个元素上。
+- `ref` 的值在 JavaScript 里要写 `.value`，模板里不用写。
+- 正式项目用 Vite 创建，`npm run dev` 开发，`npm run build` 打包。
+- 这一节的两个按钮，已经包含了后面所有内容的基本形状：状态、事件、渲染。
