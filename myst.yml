@@ -88,6 +88,7 @@ project:
         - file: book/advanced_engineering/external_integration/redis_cache.md
         - file: book/advanced_engineering/external_integration/kafka_queue.md
         - file: book/advanced_engineering/external_integration/llm_calling.md
+        - file: book/advanced_engineering/external_integration/agent_loop.md
         - file: book/advanced_engineering/external_integration/summary_and_questions.md
     - file: book/advanced_engineering/robustness_security/index.md
       children:
