@@ -85,7 +85,7 @@ print("repository ready:", type(repo).__name__)
 
 ## 收藏仓库
 
-收藏不能只活在内存里，进程一退出就没了。这一层用标准库 `sqlite3` 实现持久化，沿用第 5 章的参数化占位符，`doc_id` 上挂 `PRIMARY KEY`，把"不重复收藏"从业务规则变成数据库门卫。
+收藏不能只活在内存里，进程一退出就没了。这一层用标准库 `sqlite3` 实现持久化，沿用第 5 章的参数化占位符，`doc_id` 上挂 `PRIMARY KEY`，把"不重复收藏"从业务规则变成数据库约束。
 
 ```{code-cell} ipython3
 import sqlite3
@@ -125,7 +125,7 @@ print("favorite repo ready, empty:", favorite_repo.list_all())
 assert favorite_repo.list_all() == []
 ```
 
-收藏存储就绪，初始为空。`PRIMARY KEY` 保证同一文档不会收藏两次，这与第 5 章“约束是数据库执行的门卫”一脉相承。
+收藏存储就绪，初始为空。`PRIMARY KEY` 保证同一文档不会收藏两次，这与第 5 章“约束由数据库执行”一脉相承。
 
 ## Service 层
 

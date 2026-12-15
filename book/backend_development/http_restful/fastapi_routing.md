@@ -16,7 +16,7 @@ kernelspec:
 | 状态码 | status_code 参数 | 收藏用 201，取消收藏用 204 |
 | 资源（名词） | 路径结构 | /docs 表示文档集合，/docs/{doc_id} 表示单个文档 |
 
-FastAPI 的路由装饰器天然把 HTTP 方法映射成 Python 函数，路径里写资源、方法上写动作、status_code 写责任归属，三条准则一次到位。
+FastAPI 的路由装饰器直接把 HTTP 方法映射成 Python 函数，路径里写资源、方法上写动作、status_code 写责任归属，三条准则一次到位。
 
 ## 三类参数的分工
 

@@ -130,7 +130,7 @@ print("INFO 保留:", sum(1 for line in kept if line.startswith("INFO")))
 print("ERROR 保留:", sum(1 for line in kept if line.startswith("ERROR")))
 ```
 
-采样用 `request_id` 的哈希而不是随机数，同一请求的判定结果恒定，它的日志要么整体保留、要么整体丢弃，不会只留一半。`WARNING` 与 `ERROR` 直接放行，采样只削减流水账，不削减故障证据。
+采样用 `request_id` 的哈希而不是随机数，同一请求的判定结果恒定，它的日志要么整体保留、要么整体丢弃，不会只留一半。`WARNING` 与 `ERROR` 直接放行，采样只削减低级别日志，不削减故障证据。
 
 ## 脱敏红线
 
@@ -153,7 +153,7 @@ print("ERROR 保留:", sum(1 for line in kept if line.startswith("ERROR")))
 grep '"request_id": "req-42"' /var/log/doc-search/app.log | jq .
 ```
 
-规模不大时不必上完整的一套：把结构化 JSON 写进文件，用 `grep` 或一条 SQL 就能完成检索。等实例多起来、检索变慢，再把它接入集中式方案，字段格式不用改，这正是从头就结构化的好处。
+规模不大时不必上完整的一套：把结构化 JSON 写进文件，用 `grep` 或一条 SQL 就能完成检索。等实例多起来、检索变慢，再把它接入集中式方案，字段格式不用改，这是提前结构化的收益。
 
 有了可检索的字段，告警条件也从"服务挂了"升级为可量化的规则：`ERROR` 速率在一分钟内超过阈值，或降级事件的比例持续攀升，都可以直接触发通知。`request_id` 把一次请求的日志串成链，`error_code` 把同类故障聚成堆，从告警跳到定位只需要两次检索。到这里，本章的四条边界形成闭环：身份、数据、依赖各自守住分内的事，日志把它们的动作记录下来，交到下一章的部署环节（[部署、容器化与持续集成](../deploy_cicd/index.md)）。
 

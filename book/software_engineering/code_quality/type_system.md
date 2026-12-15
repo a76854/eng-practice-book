@@ -573,7 +573,7 @@ except ValidationError as e:
 
 > **工程启示**：`pydantic` 把防御性编程的"校验逻辑"从业务代码中抽离出来，放在数据边界处统一处理。非法数据在入口处被拦截，深层代码只需要处理"合法数据"。这是"Fail Fast"原则的落地。
 
-简单来说，typing、dataclass、pydantic代表了 Python 在类型系统这条路上的几个关键节点：typing 为语言带来了类型声明的语法规范，dataclass 让用类型定义数据结构更简单，而 Pydantic 则将这种类型信息从"仅用于提示"的范畴，扩展到了"能用于运行时数据校验和序列化"这个极具实用价值的领域，从而迎来了真正的广泛采用。
+typing、dataclass 与 pydantic 代表了 Python 类型系统的三个层次：typing 提供类型声明语法，dataclass 用类型定义数据结构，pydantic 把类型信息用于运行时校验与序列化。三者按需选用，不必一次上齐。
 
 ## 类型系统的协作关系
 

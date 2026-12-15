@@ -20,7 +20,7 @@ kernelspec:
 | TypeScript | 界面与全栈层，浏览器与 Node 同构 | 前端、前后端同构应用 |
 | Rust | 性能与系统层，推理引擎与底层组件 | AI 框架底层、高性能中间件 |
 
-三门语言不是竞争，而是分工：Python 在上层编排智能，TypeScript 在界面层呈现，Rust 在底层压榨性能。
+三门语言承担不同分工：Python 在上层编排智能，TypeScript 在界面层呈现，Rust 在底层承担性能敏感的部分。
 
 Python 能占据智能与数据这一环，靠的是几项叠加出来的优势：
 
