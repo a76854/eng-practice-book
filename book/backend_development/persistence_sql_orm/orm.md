@@ -220,7 +220,7 @@ def downgrade():
     op.drop_column("course", "capacity")
 ```
 
-`upgrade` 是升级到新版本要执行的变更，`downgrade` 是回滚。数据库记录当前版本号，按顺序重放或回滚迁移。ORM 模型改了，通常配一套迁移工具（SQLAlchemy 生态里是 Alembic）自动生成这类脚本，实验四会实操到。
+`upgrade` 是升级到新版本要执行的变更，`downgrade` 是回滚。数据库记录当前版本号，按顺序重放或回滚迁移。ORM 模型改了，通常配一套迁移工具（SQLAlchemy 生态里是 Alembic）自动生成这类脚本，实验三会实操到。
 
 ## 选型建议
 
@@ -230,7 +230,7 @@ def downgrade():
 | 表多关系多、需迁移、团队协作 | ORM | 模型复用，配合 Alembic |
 | 复杂聚合、窗口函数、精细调优 | 手写 SQL，或 ORM 的 Core 层 | 生成 SQL 难控，退回 SQL 更直接 |
 
-ORM 只是翻译器，底层跑的仍是 SQL，翻出来的东西是否高效，取决于你对 SQL 的理解。所以学习顺序应是先吃透 SQL，再上车 ORM，而不是反过来。生产项目里，连接池、ORM、迁移通常成套出现：SQLAlchemy 自带连接池，配 Alembic 管迁移，实验四要组装起来的正是这一套。
+ORM 只是翻译器，底层跑的仍是 SQL，翻出来的东西是否高效，取决于你对 SQL 的理解。所以学习顺序应是先掌握 SQL，再使用 ORM。生产项目里，连接池、ORM、迁移通常成套出现：SQLAlchemy 自带连接池，配 Alembic 管迁移，实验三要组装起来的正是这一套。
 
 ## 本节小结
 

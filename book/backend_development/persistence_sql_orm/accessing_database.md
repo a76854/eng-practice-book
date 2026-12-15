@@ -24,7 +24,7 @@ for s in students:
 SQL 里你直接说“按成绩降序取第一行”：
 
 ```sql
-SELECT * FROM student ORDER BY score DESC LIMIT 1;
+SELECT student_id, score FROM enrollment ORDER BY score DESC LIMIT 1;
 ```
 
 | 语言 | 表达方式 | 执行细节由谁负责 |
