@@ -57,7 +57,7 @@ print("models ready:", Document.__name__)
 
 ## 搜索仓库
 
-这一层把"搜索"抽象成一次调用。基于 WebSearch 的 HTTP API 检索，把网页结果整理成 `Document`；未配置 key 时返回空。
+这一层把"搜索"抽象成一次调用。基于 Tavily 的 HTTP API 检索（类名沿用 `WebSearchRepository` 这一抽象命名），把网页结果整理成 `Document`；未配置 key 时返回空。
 
 ```{code-cell} ipython3
 import os
@@ -261,4 +261,4 @@ print("收藏已持久化到 SQLite")
 | 分层 | Controller 薄、Service 厚、依赖抽象沿边界替换（DocumentRepository 与 FavoriteRepository）|
 | HTTP | GET 查询、POST 创建，状态码表达责任（200 / 201 / 409）|
 | 持久化 | 参数化 SQL 防注入，`PRIMARY KEY` 约束在库层兜底收藏不重复 |
-| 并发视角 | 本章调用均为串行，便于跟读；多源聚合需要提速时，再按并发模型的选型引入并行 |
+| 并发视角 | 本章调用均为串行，便于跟读；多源聚合需要提速时，再按并发模型的选型引入并发（如用 `asyncio` 并发等待外部接口）；CPU 密集计算才考虑多进程并行 |
