@@ -144,8 +144,8 @@ const results = ref([
 import { ref } from 'vue'
 
 const results = ref([
-  { title: 'Pydantic 文档', source: 'docs.pydantic.dev' },
-  { title: 'FastAPI 教程', source: 'fastapi.tiangolo.com' },
+  { title: 'Pydantic 文档', source: 'docs.pydantic.dev', url: 'https://docs.pydantic.dev/' },
+  { title: 'FastAPI 教程', source: 'fastapi.tiangolo.com', url: 'https://fastapi.tiangolo.com/' },
 ])
 </script>
 
@@ -172,7 +172,7 @@ const results = ref([
 
 ## 双向绑定
 
-输入框既要显示 `keyword`，又要把用户的输入写回 `keyword`，用 `v-model` 一行搞定：
+输入框既要显示 `keyword`，又要把用户的输入写回 `keyword`，用 `v-model` 一行完成：
 
 ```vue
 <script setup>

@@ -196,7 +196,7 @@ watch(keyword, async (value) => {
 | 改了数据页面不动 | 漏写 `.value` | 改成 `count.value = 1` |
 | 改了 `computed` 没反应 | `computed` 只读 | 改它依赖的 `ref` |
 | `watch` 不触发 | 盯的对象写错，或改的是副本 | 盯 `ref` 本身，不要解构后再盯 |
-| 数组改了页面不更新 | 直接替换了整个盒子 | 用 `results.value = [...]` 或 `push` 改盒子里的数组 |
+| 数组改了页面不更新 | 把响应式数组赋给了普通变量，或解构后丢失响应式引用 | 对 `results.value` 赋值，或调用 `push` 改原数组 |
 
 ## 动手改一改
 

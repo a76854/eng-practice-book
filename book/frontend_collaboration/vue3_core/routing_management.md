@@ -16,9 +16,9 @@ kernelspec:
 
 | | 多页应用 | 单页应用 |
 |---|---|---|
-| 跳转时 | 向服务器要新页面 | 浏览器内换组件 |
-| 刷新 | 整页重来 | 局部更新 |
-| 状态 | 丢失 | 保留 |
+| 站内跳转 | 向服务器要新页面 | 浏览器内换组件 |
+| 浏览器刷新 | 整页重来 | 整页重来 |
+| 状态 | 丢失 | 站内跳转时保留 |
 
 ## 建路由表
 
@@ -203,16 +203,36 @@ function goFavorite() {
 
 跳转之前先检查有没有令牌，没有就送去登录页。完整的守卫要管两个方向：未登录不许进受保护页，已登录不必再进登录页。
 
-登录态放在 Pinia 的 `auth` store 里（下一节细讲），这里先按“有 `token` 即登录”来用：
+登录态放在 Pinia 的 `auth` store 里（下一节细讲）。在引入之前，先用一个极小的响应式模块共享令牌，避免组件直接读 `localStorage` 却收不到更新：
+
+```javascript
+// src/auth.js
+import { ref } from 'vue'
+
+export const token = ref(localStorage.getItem('token') || '')
+
+export function setToken(value) {
+  token.value = value
+  localStorage.setItem('token', value)
+}
+
+export function clearToken() {
+  token.value = ''
+  localStorage.removeItem('token')
+}
+```
+
+守卫与导航栏都读同一个 `token` ref：
 
 ```javascript
 // src/router/index.js，放在 createRouter 之后
+import { token } from '../auth'
+
 router.beforeEach((to) => {
-  const token = localStorage.getItem('token')
-  if (to.meta.requiresAuth && !token) {
+  if (to.meta.requiresAuth && !token.value) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
-  if (to.name === 'login' && token) {
+  if (to.name === 'login' && token.value) {
     return '/search'
   }
 })
@@ -227,6 +247,7 @@ router.beforeEach((to) => {
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { setToken } from '../auth'
 
 const route = useRoute()
 const router = useRouter()
@@ -245,7 +266,7 @@ async function login() {
     return
   }
   const data = await resp.json()
-  localStorage.setItem('token', data.token)
+  setToken(data.token)
   router.replace(route.query.redirect || '/search')
 }
 </script>
@@ -268,12 +289,13 @@ async function login() {
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { clearToken, token } from '../auth'
 
 const router = useRouter()
-const authed = computed(() => !!localStorage.getItem('token'))
+const authed = computed(() => !!token.value)
 
 function logout() {
-  localStorage.removeItem('token')
+  clearToken()
   router.push('/login')
 }
 </script>

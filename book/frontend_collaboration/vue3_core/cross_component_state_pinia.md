@@ -93,7 +93,7 @@ export const useAuthStore = defineStore('auth', () => {
 
 `defineStore` 的第一个参数是 store 的名字，必须唯一；第二个参数是一个函数，写法与组件的 `<script setup>` 一样：用 `ref` 存数据、`computed` 算派生、普通函数做操作，最后把要暴露的东西 `return` 出去。
 
-登录页用它之后，上一节手写的 `fetch` 就可以收进 store，组件只剩三行：
+登录页用它之后，上一节手写的 `fetch` 就可以收进 store，组件只保留表单与跳转：
 
 ```vue
 <!-- src/views/LoginView.vue -->
@@ -319,7 +319,7 @@ const { keyword, filtered } = storeToRefs(docs)
 | getter | `computed(...)` | 由 state 算出的派生值 | `filtered`、`isAuthed`、`count` |
 | action | `function(...)` | 改 state、发请求 | `load()`、`login()`、`toggle()` |
 
-约定是：组件不直接改 state，而是调用 action。这样“数据怎么变的”都写在 store 里，出问题只看一个文件。
+约定是：跨组件的状态变更收进 action；表单的 `v-model` 是例外，它直接写 store 的 `keyword`，换来输入框的简洁。若要求所有写入都可追踪，就改用 `:value` 加 `@input` 调用 action。这样“数据怎么变的”都写在 store 里，出问题只看一个文件。
 
 对比一下两种写法：
 

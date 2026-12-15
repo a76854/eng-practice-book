@@ -18,7 +18,7 @@ npm -v         # 包管理器版本
 node app.js    # 运行 JS，对应 python app.py
 ```
 
-可以把 Node.js 理解成前端的 Python 解释器。Node.js 负责执行 `.js` 和 `.ts` 文件、驱动事件循环。两者都不是“语言的归宿”（Python 和 JavaScript 都可以脱离解释器运行在浏览器或嵌入式环境），只是是工程中最常用的运行时底座。
+可以把 Node.js 理解成前端的 Python 解释器。Node.js 负责执行 `.js` 和 `.ts` 文件、驱动事件循环；Python 由 CPython 解释器执行，浏览器里的 JavaScript 由各家 JS 引擎执行。Node.js 是前端工程中最常用的运行时底座。
 
 实际项目中，Node.js 版本管理通常用 `nvm`（Node Version Manager），功能类似 Python 的 `pyenv`：
 
@@ -81,7 +81,7 @@ import { format } from './utils.js'   // 顶层、字面量
 
 ES Module 的静态性，直接支撑了现代前端工具的三大能力：
 
-**第一，Tree-shaking。** 打包工具从入口出发，沿依赖图追踪，标记所有被用到的导出。未被标记的代码（如从未被引用的函数）不会进入最终的 bundle。上面的例子中，`utils.js` 导出了 `formatDuration` 和 `formatDate`，但只有 `formatDuration` 被用到了，`formatDate` 在打包时会被剔除。
+**第一，Tree-shaking。** 打包工具从入口出发，沿依赖图追踪，标记所有被用到的导出。未被标记的代码（如从未被引用的函数）不会进入最终的 bundle。上面的例子中，`utils.js` 导出了多个格式化函数，只有 `format` 被导入，其余导出在打包时会被剔除。
 
 **第二，按需加载。** 动态 `import()` 虽然语法上允许动态路径，但它的本质是返回一个 `Promise`，告诉打包工具：这个模块在首次渲染时不加载，等到真正需要的时候再异步加载。在 Vite / Webpack / Rollup 中，这会自动触发代码分割（code splitting），生成单独的 chunk 文件。
 
