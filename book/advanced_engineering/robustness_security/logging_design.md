@@ -88,7 +88,7 @@ print("首条字段齐全:", {"timestamp", "level", "logger", "msg"} <= set(line
 
 `WARNING` 这一级最容易被当成"不重要"而忽略。上一节的降级事件正好属于它：单次降级不影响使用，但如果一天之内降级比例从百分之一涨到百分之三十，说明上游已经在恶化，趋势本身就是信号。
 
-量一大就有成本问题。全量 `INFO` 在高并发下会迅速吃掉存储与费用，于是需要采样：按比例丢弃一部分低级别的日志。难处在于不能随便丢，同一次请求的日志如果只留下后半段，线索就断了。
+量一大就有成本问题。全量 `INFO` 在高并发下会放大存储与检索成本，于是需要采样：按比例丢弃一部分低级别的日志。难处在于不能随便丢，同一次请求的日志如果只留下后半段，线索就断了。
 
 ```{code-cell} ipython3
 import hashlib
@@ -97,7 +97,7 @@ import logging
 
 
 class SamplingFilter(logging.Filter):
-    """ERROR 及以上全量保留，INFO 按 request_id 哈希采样。"""
+    """WARNING 及以上全量保留，INFO 按 request_id 哈希采样。"""
 
     def __init__(self, sample_rate: float = 0.5):
         super().__init__()
