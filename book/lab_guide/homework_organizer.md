@@ -46,7 +46,7 @@ python labs/lab01/generate_roster.py --output data/roster.xlsx --source data/sou
 - 支持 `--dry-run` 模式（仅预览，不实际执行；不写文件、不改表）
 - 仅暴露 4 个 CLI 参数：`--roster`、`--source`、`--output`、`--dry-run`（另含自动 `--help`）
 
-**示例 Excel 格式**（`roster.xlsx`，由生成工具产出，120 行，按学号排序，班级为全量 `261041` 四位）：
+**示例 Excel 格式**（`roster.xlsx`，由生成工具产出，120 行，按学号排序，班级列为 6 位班号，如 `261041`）：
 
 | 学号 | 姓名 | 班级 | 原始作业文件名 | 修改后作业文件名 |
 |------|------|------|---------------|-----------------|
@@ -60,25 +60,45 @@ python labs/lab01/generate_roster.py --output data/roster.xlsx --source data/sou
 ### 第一步：初始化项目
 
 ```bash
-# 1. 创建项目目录
-mkdir homework-organizer
+# 1. 创建 src 布局的库项目
+uv init --lib homework-organizer
 cd homework-organizer
-# 2. 使用 uv 初始化项目
-uv init
-# 3. 添加依赖
+# 2. 添加依赖
 uv add openpyxl
-# 4. 创建 .gitignore
+# 3. 创建 .gitignore
 vim .gitignore
-# 5. 首次提交
+# 4. 首次提交
 git add .
 git commit -m "chore: initial project setup"
 ```
 
 ### 第二步：创建项目结构
 
+`uv init --lib` 已经生成 `src/homework_organizer/` 与 `pyproject.toml`。再补数据目录和工具模块：
+
+```bash
+mkdir -p data/source data/output
+touch src/homework_organizer/tools.py
+```
+
+目录结构如下：
+
+```text
+homework-organizer/
+├── pyproject.toml
+├── src/
+│   └── homework_organizer/
+│       ├── __init__.py
+│       ├── organizer.py
+│       └── tools.py
+└── data/
+    ├── source/
+    └── output/
+```
+
 ### 第三步：实现核心脚本
 
-在 `./main.py` 中实现以下功能：
+在 `src/homework_organizer/organizer.py` 中实现以下功能：
 
 ```python
 #!/usr/bin/env python3
@@ -94,7 +114,7 @@ import argparse
 import shutil
 from pathlib import Path
 from openpyxl import load_workbook
-from src.tools import load_roster, organize_homework
+from homework_organizer.tools import load_roster, organize_homework
 
 def parse_args():
     parser = argparse.ArgumentParser(description="作业整理工具")
@@ -147,7 +167,7 @@ git merge feat/organize-homework
 
 ```makefile
 # Makefile
-.PHONY: help install generate run clean
+.PHONY: help install run clean
 
 help:
 	@echo "可用命令:"
@@ -216,7 +236,7 @@ git push origin --delete feat/organize-homework
 | **表头定位** | 定位“学号/姓名/班级” |
 | **未识别处理** | 无法匹配的文件放入 `未识别/` 目录，并在 roster 中对应行留空或标记 |
 | **Git 历史** | 提交粒度合理，提交信息符合约定式规范 |
-| **Makefile** | `make install`、`make run`、`make clean` 可用（`make generate` 为复用教师工具，非必实现） |
+| **Makefile** | `make install`、`make run`、`make clean` 可用 |
 
 ## 提交要求
 
@@ -253,7 +273,7 @@ python -m homework_organizer.organizer --roster data/roster.xlsx --source data/s
 | 部分 | 分值 | 说明 |
 |------|------|------|
 | 项目结构与依赖管理 | 20% | `uv init`、`pyproject.toml`、`.gitignore` |
-| 脚本功能实现 | 30% | 核心逻辑完整，姓名提取支持 3 种模式 |
+| 脚本功能实现 | 30% | 核心逻辑完整，能从示例文件名中提取姓名并匹配名单 |
 | 命令行参数 | 15% | `argparse` 实现所有参数 |
 | Git 使用 | 20% | 分支、提交、PR 流程规范 |
 | Makefile | 15% | 三个目标可用，运行正确 |

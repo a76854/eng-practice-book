@@ -8,36 +8,36 @@ numbering: false
 
 ---
 
-## 写作范式与全书气质
+## 写作范式与体例参考
 
 | 书名 | 定位 | 与本书的关系 |
 |---|---|---|
 | 《Dive into Deep Learning》（Aston Zhang 等，`free`） | 体例范式 | 本书直接沿用其 `code-cell` 自洽执行、渐进式讲解的写法，最贴近的体例参考 |
 | 《构建之法》（邹欣） | 国内软件工程教材 | “工程+人+协作”三位一体的叙事，适合对照“如何把工程讲得不枯燥” |
-| 《A Philosophy of Software Design》（John Ousterhout） | 工程思想 | 10 章讲透信息隐藏与复杂度控制，比《Clean Code》更适合学期课的复杂度讨论 |
+| 《A Philosophy of Software Design》（John Ousterhout） | 工程思想 | 以信息隐藏与复杂度控制为主线，比《Clean Code》更适合学期课的复杂度讨论 |
 
 ---
 
-## 第 1 至 2 章 软件工程筑基
+## 第 1 至 2 章 软件工程基础
 
 Ch01 开发者的元技能
 
 | 书名 | 类型 | 推荐理由 |
 |---|---|---|
-| 《Pro Git》（Scott Chacon，`free`） | 核心 | 分支与 PR 工作流的权威讲解，对照本章 1.3 节的 Git 协作实践 |
+| 《Pro Git》（Scott Chacon，`free`） | 核心 | 分支与 PR 工作流的权威讲解，对照第 1 章 1.3 节的 Git 协作实践 |
 | 《Effective Python（第2版，Brett Slatkin）》 | 核心 | `pyproject.toml` / `venv` / `pathlib` / `subprocess` 的 Pythonic 实践 |
-| 《The Pragmatic Programmer》（Hunt & Thomas） | 进阶 | “自动化一切”“不要重复自己”与本章脚本自动化的思想底座 |
+| 《The Pragmatic Programmer》（Hunt & Thomas） | 进阶 | “自动化一切”“不要重复自己”与第 1 章脚本自动化的思想底座 |
 
 Ch02 构筑代码质量的护城河
 
 | 书名 | 类型 | 推荐理由 |
 |---|---|---|
-| 《Python Testing with pytest（Brian Okken）》 | 核心 | `fixture` / `mock` / 参数化的最佳实践，本章 2.3 节的直接对照 |
-| 《代码大全（第2版，Steve McConnell）》 | 进阶 | 作为“过度设计”的反面教材，对照本章的类型与风格门禁取舍 |
+| 《Python Testing with pytest（Brian Okken）》 | 核心 | `fixture` / `mock` / 参数化的最佳实践，第 2 章 2.3 节的直接对照 |
+| 《代码大全（第2版，Steve McConnell）》 | 进阶 | 百科全书式的工程实践，对照第 2 章的取舍：哪些门禁值得上，哪些是过度设计 |
 
 ---
 
-## 第 3 至 6 章 后端开发全景与核心基石
+## 第 3 至 7 章 后端开发全景与综合实战
 
 Ch03 后端开发概览 / Ch04 HTTP 与 RESTful
 
@@ -53,9 +53,13 @@ Ch05 数据持久化 / Ch06 并发模型与性能工程
 | 书名 | 类型 | 推荐理由 |
 |---|---|---|
 | 《SQL 必知必会（第5版）》 | 核心 | “会写”层面，对应 Ch05 的 SQL 基础 |
-| 《高性能 MySQL（第4版）》选读第3–4章 | 进阶 | 索引 / WAL / 锁的“为什么慢”，对照 Ch05 的 `EXPLAIN` / `WAL` |
-| 《Fluent Python（第2版）》第19–21章 | 核心 | `GIL` / `asyncio` / `并发模型`的理论底座，对应 Ch06 |
+| 《高性能 MySQL（第4版）》选读 | 进阶 | 索引与锁的“为什么慢”，对照 Ch05 的 `EXPLAIN` 与索引取舍 |
+| 《Fluent Python（第2版）》并发模型与 asyncio 章节 | 核心 | `GIL` / `asyncio` / `并发模型`的理论底座，对应 Ch06 |
 | 《Designing Data-Intensive Applications》第5–12章 | 进阶 | 事务 / 复制 / 分区 / 一致性的体系化展开 |
+
+Ch07 综合实战：文档查询的分层实现
+
+Ch07 是 Ch03–06 的综合应用，延伸阅读沿用上方对应条目，不另列书单。
 
 ---
 

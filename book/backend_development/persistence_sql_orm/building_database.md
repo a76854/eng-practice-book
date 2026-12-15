@@ -20,7 +20,7 @@ SQLite 是 Python 标准库自带的轻量数据库，无需安装、无需服�
 
 直接把四张表建出来，这一步只做定义，不写任何数据。看建表语句比读长篇解释来得快：
 
-```{code-cell} python
+```{code-cell} ipython3
 import sqlite3
 
 conn = sqlite3.connect(":memory:")
@@ -64,7 +64,7 @@ print("tables:", tables)
 
 ## 约束
 
-表建好了，但还有一层关键设计藏在建表语句的细节里：约束。它不是文档里的口号，而是数据库在写入数据时会真正执行的门卫。每一条约束都在拒绝“不该进来的东西”。
+表建好了，但还有一层关键设计藏在建表语句的细节里：约束。它在写入数据时由数据库真正执行，不依赖文档约定。每一条约束都在拒绝“不该进来的东西”。
 
 **主键**：`PRIMARY KEY` 声明这一列的值能唯一标识一行。学号能唯一标识一个学生，课程号能唯一标识一门课。主键是一行的身份证，不能重复，不能为空。
 
@@ -78,7 +78,7 @@ print("tables:", tables)
 
 光看声明不够。约束到底会不会拦人？写几条违反约束的插入语句试一下：
 
-```{code-cell} python
+```{code-cell} ipython3
 # 先插入一条正常数据做基础
 conn.execute("INSERT INTO teacher VALUES (?, ?, ?)", ("T001", "李国华", "理科楼301"))
 conn.execute("INSERT INTO student VALUES (?, ?, ?)", ("20240101", "张三", "计算机"))
@@ -87,7 +87,7 @@ conn.execute("INSERT INTO enrollment VALUES (?, ?, ?, ?)", ("20240101", "C101", 
 conn.commit()
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 外键拦截：选课引用一个不存在的学生
 try:
     conn.execute("INSERT INTO enrollment VALUES (?, ?, ?, ?)", ("20240999", "C101", 90, "2025春"))
@@ -98,7 +98,7 @@ except sqlite3.IntegrityError as e:
     conn.rollback()
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 外键拦截：课程引用一个不存在的教师
 try:
     conn.execute("INSERT INTO course VALUES (?, ?, ?, ?)", ("C999", "离散数学", 3, "T999"))
@@ -109,7 +109,7 @@ except sqlite3.IntegrityError as e:
     conn.rollback()
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 # 联合主键拦截：同一学生同一课程重复选课
 try:
     conn.execute("INSERT INTO enrollment VALUES (?, ?, ?, ?)", ("20240101", "C101", 70, "2025春"))

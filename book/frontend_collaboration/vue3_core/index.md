@@ -4,29 +4,30 @@ kernelspec:
   display_name: Python 3 (book)
 ---
 
-# Vue3 机制与状态
+# Vue3 核心机制与状态设计
 
-**本章学习目标**
-> - 能够说清 Vue 3 的核心特性（单文件组件、声明式渲染、响应式、组件化）与组合式 API 的组织方式，以及为什么需要 Vite 构建
-> - 能够用插值、`v-bind`、`v-on`、`v-if`、`v-for`、`v-model` 读懂模板如何把数据接到界面，并说清 `v-model` 的双向绑定本质
-> - 能够用 `ref`、`computed`、`watch` 说清"数据变了，视图为什么自动变"，并在三者之间选对用法
-> - 能够用 Props 向下、Emits 向上刻画组件间通信，并在组件挂载时（`onMounted`）拉取后端数据
-> - 能够用路由表、登录守卫与懒加载三件事，理解前端多页面应用的页面切换与鉴权
-> - 能够用 Pinia 的 State、Getter、Action 三层模型，说清跨组件共享状态归谁管、怎么变
-> - 能够以后端视角读懂 Vue 组件的源码、路由配置与状态目录，完成前后端联调定位
-> - 能够用 Vitest 与 `@vue/test-utils` 测组件的渲染输出与交互事件，理解组件测试与后端接口测试的同一套思路
+> **本章学习目标**
+> - 能写一个最小的 Vue 页面，说清"改数据、页面自动变"是怎么回事
+> - 能用插值、`v-bind`、`v-on`、`v-if`、`v-for`、`v-model` 把数据接到界面上
+> - 能用 `ref` 存数据、`computed` 算派生值、`watch` 处理"数据变了要做事"
+> - 能把页面拆成组件，用 props 往下传、用 emit 往上通知
+> - 能用 Vue Router 做页面切换与登录拦截
+> - 能用 Pinia 管理跨页面共享的状态
+> - 能用 Vitest 给组件写一个渲染测试和一个点击测试
 
 > **为什么需要掌握本章**
-> 前端概况一章回答了前端的由来、框架怎么选、工程怎么搭，那些是前端的版图。可版图之外，真正能协作交付的，是能读懂前端那几行最核心的代码。站在后端视角，Vue 3 有五个必懂的概念，恰好都能对应到你熟悉的东西：模板是"数据到界面的取值规则"，响应式是前端的"发布订阅"，组件是"带契约的函数"，路由是"路径到处理器的映射"，状态库是"单例服务"。读懂这五样，联调时那句"数据明明返回了为何视图不动""父子组件到底谁改状态""刷新后为何回到首页"才有处可查。本章把每一块都讲到"够用"为止，不往深处钻。
+> 上一章建立了前端的角色、框架选型与工程化认知；本章从一段可直接运行的 HTML 开始写代码，逐步加上模板、响应式、组件、路由与状态，最后用测试守住这些改动。全章只用到一个贯穿例子，也就是文档查询界面：搜索框、结果列表、收藏与登录。每一节都给完整代码，照着敲就能跑起来。
 
 > **预计理论学时**：3学时
 
-本章聚焦 Vue 的语法与机制，不依赖可运行环境：代码一律以围栏展示，动手练习交给实验指导书。章内结构如下：
+本章的代码有两种形态：第 1 节用单个 HTML 文件，之后用 `.vue` 单文件组件。动手练习交给实验指导书。章内结构如下：
 
-- [Vue 3 与 Vite](why_vue3_vite.md)：认识 Vue 3 的核心特性与组合式 API，以及为什么需要 Vite
-- [模板与指令](template_directives.md)：插值、绑定、条件、循环与 `v-model` 六样把数据接到界面
-- [数据驱动视图](reactivity_principles.md)：`ref`、`computed`、`watch` 如何让数据变化自动反映到界面
-- [组件设计](component_design.md)：Props 向下、Emits 向上，以及挂载时拉取数据
-- [多页面与登录守卫](routing_management.md)：路由表、登录守卫与懒加载三件事
-- [跨组件共享的状态](cross_component_state_pinia.md)：State、Getter、Action 三层与后端状态的边界
-- [组件测试](component_testing.md)：Vitest 与 `@vue/test-utils` 测渲染与交互，替代手动点页面
+- [第一个 Vue 页面](why_vue3_vite.md)：用一段 HTML 跑起 Vue，理解"改数据、页面自动变"
+- [模板与指令](template_directives.md)：插值、属性绑定、事件绑定、条件、列表与双向绑定
+- [响应式数据](reactivity_principles.md)：`ref`、`computed`、`watch` 的分工与 `.value` 规则
+- [组件与通信](component_design.md)：props 往下传、emit 往上通知、挂载后拉数据
+- [路由与页面切换](routing_management.md)：路由表、`router-link`、`router-view` 与登录守卫
+- [跨组件共享状态](cross_component_state_pinia.md)：用 Pinia 存关键词、结果与收藏
+- [组件测试](component_testing.md)：用 Vitest 测渲染与点击
+
+本章的章节组织与部分概念表述参考了 [Vue.js 官方文档](https://cn.vuejs.org/)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），并按本书场景改写；示例代码为本书原创。

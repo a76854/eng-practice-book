@@ -117,7 +117,7 @@ SQLAlchemy 恰好把后两层都提供了：Core 是底座，负责把 Python �
 
 用 5.1 的例子数据，把"分数大于 80 的学生与课程"跑两遍：一遍手写 SQL，一遍 ORM。先跑 SQL 版：
 
-```{code-cell} python
+```{code-cell} ipython3
 import sqlite3
 
 conn = sqlite3.connect(":memory:")
@@ -150,7 +150,7 @@ assert len(rows) == 2
 
 SQL 版把表名、字段名、JOIN 条件全部写进字符串，查询怎么执行一目了然。下面用 ORM 定义同样的表结构并灌入同样的数据：
 
-```{code-cell} python
+```{code-cell} ipython3
 from sqlalchemy import create_engine, String, ForeignKey, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 
@@ -192,7 +192,7 @@ print("tables:", sorted(Base.metadata.tables))
 
 表结构定义在模型类里，灌数据变成了创建 Python 对象，表名、字段名只出现一次。最后用 ORM 跑同一个查询：
 
-```{code-cell} python
+```{code-cell} ipython3
 with Session(engine) as session:
     rows = session.execute(
         select(Student.name, Course.title, Enrollment.score)
@@ -220,7 +220,7 @@ def downgrade():
     op.drop_column("course", "capacity")
 ```
 
-`upgrade` 是升级到新版本要执行的变更，`downgrade` 是回滚。数据库记录当前版本号，按顺序重放或回滚迁移。ORM 模型改了，通常配一套迁移工具（SQLAlchemy 生态里是 Alembic）自动生成这类脚本，实验四会实操到。
+`upgrade` 是升级到新版本要执行的变更，`downgrade` 是回滚。数据库记录当前版本号，按顺序重放或回滚迁移。ORM 模型改了，通常配一套迁移工具（SQLAlchemy 生态里是 Alembic）自动生成这类脚本，实验三会实操到。
 
 ## 选型建议
 
@@ -230,7 +230,7 @@ def downgrade():
 | 表多关系多、需迁移、团队协作 | ORM | 模型复用，配合 Alembic |
 | 复杂聚合、窗口函数、精细调优 | 手写 SQL，或 ORM 的 Core 层 | 生成 SQL 难控，退回 SQL 更直接 |
 
-ORM 只是翻译器，底层跑的仍是 SQL，翻出来的东西是否高效，取决于你对 SQL 的理解。所以学习顺序应是先吃透 SQL，再上车 ORM，而不是反过来。生产项目里，连接池、ORM、迁移通常成套出现：SQLAlchemy 自带连接池，配 Alembic 管迁移，实验四要组装起来的正是这一套。
+ORM 只是翻译器，底层跑的仍是 SQL，翻出来的东西是否高效，取决于你对 SQL 的理解。所以学习顺序应是先掌握 SQL，再使用 ORM。生产项目里，连接池、ORM、迁移通常成套出现：SQLAlchemy 自带连接池，配 Alembic 管迁移，实验三要组装起来的正是这一套。
 
 ## 本节小结
 

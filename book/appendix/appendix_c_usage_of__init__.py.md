@@ -7,47 +7,48 @@ kernelspec:
 
 # `__init__.py`：让目录变成包
 
-在 `src` 布局中，你会看到每个子目录下都有一个 `__init__.py` 文件。新手容易忽略它，甚至觉得"空文件碍事"。但它是 Python 包机制的核心。
+在 `src` 布局中，每个子目录下常见一个 `__init__.py`。它用来显式声明常规包；Python 3.3+ 也允许没有该文件的目录作为命名空间包被导入，但同名目录可能意外合并。本书的工程约定是每个包目录都放一个，即使为空。
 
 ## `__init__.py` 的作用
 
-一个目录只有包含 `__init__.py`，Python 才会将其识别为**包（Package）**，才能被 `import` 语句导入。
+常规包通过 `__init__.py` 声明；没有该文件时，目录会按命名空间包解析。
 
 ```python
-# 有 __init__.py 时
-from src.core import config      # ✅ 可以导入
+# 有 __init__.py：常规包，导入路径明确
+from src.core import config
 
-# 没有 __init__.py 时
-import src.core.config           # ❌ ModuleNotFoundError
+# 没有 __init__.py：目录按命名空间包解析
+# 能否导入取决于 sys.path 上是否存在对应的 src/core 目录
+import src.core.config
 ```
 
-Python 3.3+ 引入了"命名空间包"（不含 `__init__.py` 的目录也可被导入），但这会带来风险：
+命名空间包也有风险：
 
 - 多个同名目录可能意外合并成一个包
 - 导入行为变得不可预测
 - 无法控制包的初始化逻辑
 
-**工程建议**：无论包结构多深，每个目录都放一个 `__init__.py`，即使是空文件。这是显式声明"这是一个包"的最可靠方式。
+**工程建议**：无论包结构多深，每个目录都放一个 `__init__.py`，即使是空文件。这是显式声明“这是一个包”的明确方式。
 
 ## 以 `core/__init__.py` 为例：从空文件到公共入口
 
 ### 基础版本（空文件）
 
 ```python
-# src/src/core/__init__.py
+# src/core/__init__.py
 # 空文件，仅仅标识 core 为 Python 包
 ```
 
 空文件已经足够，让 `core/` 成为包，使得：
 ```python
-from src.core import config       # ✅ 可以
-from src.core.config import CONFIG  # ✅ 可以
+from src.core import config       # 可以
+from src.core.config import CONFIG  # 可以
 ```
 
 ### 进阶版本：控制导入便利性
 
 ```python
-# src/src/core/__init__.py
+# src/core/__init__.py
 from .config import Config, Settings
 from .constants import APP_NAME, VERSION
 from .database import Database, get_db
@@ -65,10 +66,10 @@ __all__ = [
 
 这样使用者可以简化导入：
 ```python
-# ✅ 简洁：从包层级直接导入
+# 简洁：从包层级直接导入
 from src.core import Config, APP_NAME, Database
 
-# ❌ 冗长：每次都要写完整路径
+# 冗长：每次都要写完整路径
 from src.core.config import Config
 from src.core.constants import APP_NAME
 from src.core.database import Database
@@ -79,7 +80,7 @@ from src.core.database import Database
 ### 高阶版本：包初始化与版本管理
 
 ```python
-# src/src/core/__init__.py
+# src/core/__init__.py
 import logging
 
 # 1. 包级别的日志记录器
@@ -118,7 +119,7 @@ print(f"Using core v{__version__}")
 
 | 用法 | 示例代码 | 目的 |
 |------|----------|------|
-| **标识包** | 空文件 | 让 Python 识别目录为包 |
+| **声明常规包** | 空文件 | 用 `__init__.py` 显式声明常规包 |
 | **简化导入** | `from .config import Config` | 提供快捷导入路径 |
 | **控制 `*` 导入** | `__all__ = ["Config", "Database"]` | 明确公共 API，隐藏内部实现 |
 | **版本管理** | `__version__ = "0.1.0"` | 提供包的版本信息 |
@@ -129,18 +130,18 @@ print(f"Using core v{__version__}")
 **1. 空文件也要保留**
 
 ```python
-# ✅ 推荐：即使是空文件，每个包目录都要有
-# src/src/core/__init__.py （空）
+# 推荐：即使是空文件，每个包目录都要有
+# src/core/__init__.py （空）
 ```
 
 **2. 不要在 `__init__.py` 中放重量级逻辑**
 
 ```python
-# ❌ 避免：导入时执行耗时操作
+# 避免：导入时执行耗时操作
 import heavy_library  # 每次导入包都会加载
 init_database()       # 副作用难以控制
 
-# ✅ 推荐：仅做导入聚合，复杂逻辑留给子模块
+# 推荐：仅做导入聚合，复杂逻辑留给子模块
 from .config import Config
 from .database import Database
 ```
@@ -148,7 +149,7 @@ from .database import Database
 **3. 用 `__all__` 明确公共 API**
 
 ```python
-# ✅ 推荐：显式声明公开的内容
+# 推荐：显式声明公开的内容
 __all__ = [
     "Config",
     "Settings",
@@ -162,11 +163,11 @@ from .internal import _internal_helper
 **4. 内部导入优先使用相对路径**
 
 ```python
-# ✅ 推荐：相对导入，不依赖包名
+# 推荐：相对导入，不依赖包名
 from .config import Config
 from .database import Database
 
-# ❌ 避免：绝对导入（包重命名时需要修改）
+# 避免：绝对导入（包重命名时需要修改）
 from src.core.config import Config
 ```
 
@@ -215,10 +216,10 @@ logger = logging.getLogger(__name__)
 
 ## 工程启示
 
-`__init__.py` 不只是一种语法要求，它是一种**设计工具**：
+`__init__.py` 在工程上承担三件事：
 
 - **封装**：隐藏包的内部结构，只暴露必要的 API
-- **稳定**：内部文件可以随意重组，只要 `__init__.py` 的接口不变，使用者不受影响
-- **自文档**：看一眼 `__init__.py`，就能知道这个包提供了什么功能
+- **稳定**：内部文件可以重组，只要 `__init__.py` 的导出不变，使用者不受影响
+- **自文档**：看一眼导出列表，就能知道这个包提供什么
 
-在 `src` 布局中，每个子包的 `__init__.py` 共同构成项目的**公共门面**。写好它们，项目就成功了一半。
+在 `src` 布局中，每个子包的 `__init__.py` 共同构成对外的公共门面；它决定外部能导入哪些符号，内部模块重组时只需保证这些导出不变。

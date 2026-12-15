@@ -16,7 +16,7 @@ kernelspec:
 | 状态码 | status_code 参数 | 收藏用 201，取消收藏用 204 |
 | 资源（名词） | 路径结构 | /docs 表示文档集合，/docs/{doc_id} 表示单个文档 |
 
-FastAPI 的路由装饰器天然把 HTTP 方法映射成 Python 函数，路径里写资源、方法上写动作、status_code 写责任归属，三条准则一次到位。
+FastAPI 的路由装饰器直接把 HTTP 方法映射成 Python 函数，路径里写资源、方法上写动作、status_code 写责任归属，三条准则一次到位。
 
 ## 三类参数的分工
 
@@ -163,7 +163,7 @@ assert r5.status_code == 422
 print("params & validation passed")
 ```
 
-观测要点：路径参数来自 URL，查询参数来自问号后，请求体由 Pydantic 承载。空关键词、分页超限、空文档 ID 都在进入业务之前被 422 拦截，路由代码里没有一句手写的 if 判断。
+观测要点：路径参数来自 URL，查询参数来自问号后，请求体由 Pydantic 承载。空关键词、分页超限、空文档 ID 都在进入业务之前被 422 拦截；路由里只剩未配置 key 时返回空列表这一处降级判断。
 
 ## 本节小结
 

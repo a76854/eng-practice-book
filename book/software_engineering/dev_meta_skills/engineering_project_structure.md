@@ -6,7 +6,7 @@ kernelspec:
 
 # 工程化项目结构
 
-扁平布局之所以危险，恰恰因为它"看起来能跑"。就像粉条刚下锅时条条分明，但随着时间推移，它缠成一团，你无法单独夹起一根而不带起别的。代码也一样：`main.py`、`utils.py`、`test.py` 挤在同一个目录，起初各司其职，但很快你会发现 import 语句像火锅里的粉条一样，牵一发而动全身。改一个文件，不知道会影响到谁；加一个测试，不知道会导入哪个同名模块。"能跑"是暂时的幻觉，"可维护"才是工程的真问题。
+"能跑"的代码不一定可维护。扁平的目录起初看起来没问题：`main.py`、`utils.py`、`test.py` 挤在一起，各司其职；可文件一多，import 关系就纠缠起来，改一个文件不知道会影响到谁，加一个测试不知道会导入哪个同名模块。本节从这些陷阱讲起，说明 `src` 布局与 `pyproject.toml` 怎样搭出最小的工程底座。这也是全书的第一步：在谈任何业务之前，先让项目本身支持安装与测试。
 
 ## 从脚本到项目
 
@@ -31,7 +31,7 @@ audio_tool/
 
 你花时间才发现：`from audio_tool.processor` 能工作，完全是因为运行目录恰好包含了 `audio_tool` 这个文件夹。一旦离开这个"恰好"，Python 根本找不到它。
 
-这个问题的根源在于：**你依赖的是"当前目录恰好在导入路径上"这个偶然条件，而不是一个明确可安装的包**。
+**你依赖的是“当前目录恰好在导入路径上”这个偶然条件，项目本身并没有被安装成一个包。**
 
 上述困境并非个例，它暴露了脚本式项目普遍缺少的三个要素：
 
@@ -206,7 +206,7 @@ requests>=2.31.0
 pytest>=7.0.0
 ```
 
-但仅有它远远不够。真正的问题是：
+但仅有它不够。它缺的是项目元数据与安装入口：
 
 - **职责模糊**：`requirements.txt` 只能列出依赖，但项目名称、版本、作者、入口点、可选依赖这些元数据没有地方放，于是又冒出 `setup.py`、`setup.cfg`、`MANIFEST.in` 凑成"项目描述全家桶"。
 - **区分不明**：运行时依赖与开发依赖挤在同一个文件，要么全装，要么手动拆分出 `requirements-dev.txt`，靠约定而非规范来区分。
@@ -261,7 +261,7 @@ dev-dependencies = [
 - `[project]`：描述项目本身。`name` 是包名与 `pip` 安装名，`version` 是发布版本，`requires-python` 限定解释器范围，`dependencies` 列出运行时依赖。它们共同构成 PEP 621 定义的单一事实源。
 - `[project.scripts]`：定义命令行入口。例如 `mycli = "mypackage.cli:main"` 会在安装后生成可执行命令 `mycli`，替代手写 `if __name__ == "__main__"` 脚本。
 - `[project.optional-dependencies]`：分组可选依赖。如 `dev = ["pytest>=8.0", "ruff>=0.9"]` 供 `pip install -e ".[dev]"` 按需安装。
-- `[tool.setuptools]`：告知构建后端去哪里找包。`packages = ["mypackage"]` 配合 `src` 布局，明确包代码在 `src/mypackage` 下，避免把测试或示例误打包。
+- `[tool.hatch.build.targets.wheel]`：示例使用 Hatchling 后端，这一节告诉它把哪个目录打成包。`packages = ["src/mypackage"]` 明确包代码在 `src/mypackage` 下，避免把测试或示例误打包。若换用 setuptools 后端，则要改写为 `[tool.setuptools]` 下的 `package-dir = {"" = "src"}` 与 `packages = ["mypackage"]`，两套配置不能混用。
 
 **一个文件即是项目的单一事实源**：不仅依赖与元数据在此声明，质量工具如 Ruff、Mypy、Black 的配置也可收敛于 `[tool.ruff]`、`[tool.mypy]` 等段，进一步减少配置文件散落。
 

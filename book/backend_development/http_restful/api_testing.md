@@ -6,9 +6,9 @@ kernelspec:
 
 # 接口测试
 
-前面的每一节，code-cell 末尾都跟着几句 `assert`。它们证明了"此刻这条链路是通的"，却证明不了"下次改动后它还是通的"：改一行 Service、加一个字段，没人会回头重跑那些散在正文里的 cell，回归全靠自觉。这一节把"顺手跑"升级成"可回归的接口测试"。
+前面的 code-cell 里散落着一些 `assert`。它们证明了"此刻这条链路是通的"，却证明不了"下次改动后它还是通的"：改一行 Service、加一个字段，没人会回头重跑那些散在正文里的 cell，回归全靠自觉。这一节把"顺手跑"升级成"可回归的接口测试"。
 
-第 2 章讲过 [pytest 与测试金字塔](../../software_engineering/code_quality/testing_coverage_and_ci.md)，第 3 章搭好了 [分层架构](fastapi_routing.md) 之外更早的 [DocumentRepository 抽象](../backend_essence/fastapi_and_layered_architecture.md)。这一节把两者接起来，讲接口测试的两件实事：怎么把断言组织成套件，怎么用依赖替换把搜索与数据库挡在测试之外。
+第 2 章讲过 [pytest 与测试金字塔](../../software_engineering/code_quality/testing_coverage_and_ci.md)，第 3 章搭好了[分层架构](../backend_essence/fastapi_and_layered_architecture.md)，并给出了 `DocumentRepository` 抽象。这一节把两者接起来，讲接口测试的两件实事：怎么把断言组织成套件，怎么用依赖替换把搜索与数据库挡在测试之外。
 
 ## 从"顺手跑"到"可回归"
 
@@ -18,16 +18,16 @@ kernelspec:
 
 二是**没法隔离**。搜索在生产环境里要调 WebSearch 外部 API、要等网络，收藏要连数据库。测试绝不能真的去调外部 API、真的留下脏数据。所以测试里要靠依赖替换，把外部服务挡在门外。
 
-可回归的接口测试，本质是把这两点补上：把断言挪进 `tests/` 下的测试函数，让 CI 每次改动都自动重跑；用依赖替换搭一个假的运行环境，让测试不碰真实外部资源。
+可回归的接口测试，做法是把这两点补上：把断言挪进 `tests/` 下的测试函数，让 CI 每次改动都自动重跑；用依赖替换搭一个假的运行环境，让测试不碰真实外部资源。
 
 ## 一个依赖可替换的最小应用
 
-要让测试换得掉搜索，路由就不能把搜索仓库 new 死在函数里，而要经过 `Depends` 注入。下面这个最小应用和第 3 章的分层一脉相承：路由通过 `Depends(get_repo)` 拿仓库，生产环境注入 WebSearch 仓库，测试里用 `dependency_overrides` 换成返回固定结果的替身。
+要让测试换得掉搜索，路由就不能在函数内直接实例化搜索仓库，而要经过 `Depends` 注入。下面这个最小应用和第 3 章的分层一脉相承：路由通过 `Depends(get_repo)` 拿仓库，生产环境注入 WebSearch 仓库，测试里用 `dependency_overrides` 换成返回固定结果的替身。
 
 ```{code-cell} ipython3
 from typing import Protocol
 from dataclasses import dataclass
-from fastapi import FastAPI, Depends
+from fastapi import Depends, FastAPI, Query
 from pydantic import BaseModel
 
 @dataclass
@@ -55,7 +55,7 @@ class DocOut(BaseModel):
 app = FastAPI(title="Doc Search API")
 
 @app.get("/api/search", response_model=list[DocOut])
-def search(q: str, client: DocumentRepository = Depends(get_repo)):
+def search(q: str = Query(..., min_length=1), client: DocumentRepository = Depends(get_repo)):
     docs = client.search(q)
     return [DocOut(id=d.id, title=d.title, source=d.source, url=d.url, content=d.content) for d in docs]
 
@@ -130,7 +130,7 @@ def test_search_returns_results(client):
 
 
 def test_empty_query_still_returns_ok(client):
-    assert client.get("/api/search", params={"q": ""}).status_code in (200, 422)
+    assert client.get("/api/search", params={"q": ""}).status_code == 422
 ```
 
 对照着看职责分工：`fixture` 为每个测试函数准备一个独立的替身（测试之间互不污染），`test_xxx` 只负责断言一条明确的行为。测试结束 `clear` 掉依赖，下一个测试又拿到一个全新的替身。
@@ -146,9 +146,7 @@ pytest tests/ -v
 
 ## 本节小结
 
-- 接口测试的本质，是把散在演示里的断言，搬进 CI 每次都会重跑的测试文件里。
+- 接口测试要做的事，是把散在演示里的断言，搬进 CI 每次都会重跑的测试文件里。
 - 路由经 `Depends` 拿仓库才谈得上替换，`dependency_overrides` 一行把 WebSearch 换成测试替身。
 - `fixture` 备替身、`test_xxx` 断言行为、`clear` 保证隔离，三者构成一个可回归的接口测试。
 - 要碰真数据库时，用临时库或事务回滚隔离副作用，别让测试依赖会被污染的真实资源。
-
-金句：顺手跑一遍证明的是此刻，测试套件守住的是每一次改动。

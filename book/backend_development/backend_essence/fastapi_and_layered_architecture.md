@@ -20,64 +20,14 @@ kernelspec:
 | TypeScript | 界面与全栈层，浏览器与 Node 同构 | 前端、前后端同构应用 |
 | Rust | 性能与系统层，推理引擎与底层组件 | AI 框架底层、高性能中间件 |
 
-三门语言不是竞争，而是分工：Python 在上层编排智能，TypeScript 在界面层呈现，Rust 在底层压榨性能。
+三门语言承担不同分工：Python 在上层编排智能，TypeScript 在界面层呈现，Rust 在底层承担性能敏感的部分。
 
 Python 能占据智能与数据这一环，靠的是几项叠加出来的优势：
 
-**一是生态几乎绑定 AI 与数据。** PyTorch、TensorFlow、NumPy、Pandas、scikit-learn 等主流库让“训练模型、处理数据、搭建服务”能在同一门语言里闭环，省去了在多种语言之间搬运数据的成本。对 AI 应用来说，这几乎是一票否决级的便利。
+**一是生态几乎绑定 AI 与数据。** PyTorch、TensorFlow、NumPy、Pandas、scikit-learn 等主流库让“训练模型、处理数据、搭建服务”能在同一门语言里闭环，省去了在多种语言之间搬运数据的成本。对 AI 应用来说，这减少了跨语言拼接数据链路的成本。
 
 **二是快速验证。** 动态类型与脚本化特性让原型迭代飞快，AI 应用恰恰是需要频繁试错、快速验证想法的领域，用 Python 能更快跑通一个念头，把脑中的假设迅速转化为可运行的代码。
 
-::::{tab-set}
-
-:::{tab-item} C++
-```cpp
-#include <iostream>
-int main() {
-    std::cout << "Hello world!" << std::endl;
-    return 0;
-}
-```
-:::
-
-:::{tab-item} java
-```java
-public class HelloWorld {
-    public static void main(String[] args) {
-        System.out.println("Hello world!");
-    }
-}
-```
-:::
-
-:::{tab-item} python
-```python
-print("Hello world!")
-```
-:::
-
-:::{tab-item} javascript
-```javascript
-console.log("Hello world!");
-```
-:::
-
-:::{tab-item} typescript
-```typescript
-const greet: string = "Hello world!";
-console.log(greet);
-```
-:::
-
-:::{tab-item} rust
-```rust
-fn main() {
-    println!("Hello world!");
-}
-```
-:::
-
-::::
 **三是胶水语言属性。** Python 可以轻松调用 C、C++ 或 Rust 写出的底层扩展，将性能热点下沉到扩展层，自己则专注于高层的逻辑编排，在不牺牲整体速度的前提下保持开发的敏捷性。
 
 **四是语法简洁、可读性强。** 清晰的结构既降低了新成员的入门门槛，也让团队协作时代码更易于审查和接手，这一点在人员流动频繁的 AI 研发团队中尤为重要。
@@ -98,7 +48,7 @@ Python 生态里框架不少，上一节已经摆过 Django、Flask、FastAPI �
 | 契约先行与协作 | 自动文档，从类型标注生成 OpenAPI | 文档质量取决于模型定义是否充分 |
 | 类型安全与可维护 | 类型驱动，Pydantic 在边界解析与校验 | 需配合类型标注与检查工具共同生效 |
 
-**异步原生**：后端的时间，大量花在"等待"上：调用大模型 API 要等几秒，模型推理要等，读写数据库要等。同步写法下，一次等待就占用一个线程；异步写法下，等待期间线程让出，去服务其他请求。FastAPI 基于 asyncio 原生支持异步，I/O 密集路径用 async，CPU 密集或存量同步代码用 def，两者可以共存，无需全量重写。真实瓶颈约在数据库与外部服务，异步是放大器而非银弹，但方向正确：先把等待变成可重叠的等待。
+**异步原生**：后端的时间，大量花在“等待”上：调用大模型 API 要等几秒，模型推理要等，读写数据库要等。同步写法下，一次等待会占住一个线程；异步写法下，协程在等待时把控制权交还事件循环，事件循环继续调度其他协程。FastAPI 基于 asyncio 原生支持异步：I/O 密集且库提供异步接口时用 `async def`，存量同步 I/O 用 `def` 交给线程池，CPU 密集计算则交给进程池或独立 worker。真实瓶颈常在数据库与外部服务，异步是放大器而非银弹，但方向正确：先把等待变成可重叠的等待。
 
 **自动文档**：AI 应用前后端协作频繁，前端要集成接口、要联调。若契约靠口头约定或手写文档维持，漂移是迟早的事。FastAPI 从类型标注与 Pydantic 模型自动生成 OpenAPI 与交互式文档，改动模型即改动文档，前端可直接据此生成请求代码，契约漂移在测试中即可被捕获。这是协作型项目里最能省心的一项能力。
 
@@ -122,7 +72,7 @@ Python 生态里框架不少，上一节已经摆过 Django、Flask、FastAPI �
 
 ## Repository 层
 
-本段定义 Repository 层：数据源的抽象。本例的数据来自外部搜索服务，抽象只承诺一个 `search` 方法，调用 WebSearch 的 HTTP API，把网页结果整理成首尾一致的 `Document`。
+本段定义 Repository 层：数据源的抽象。本例的数据来自外部搜索服务，抽象只承诺一个 `search` 方法；类名沿用 `WebSearchRepository`，当前实现调用 Tavily 的 HTTP API，把网页结果整理成首尾一致的 `Document`。
 
 ```{code-cell} ipython3
 from dataclasses import dataclass
@@ -141,7 +91,7 @@ class DocumentRepository(Protocol):
     def search(self, query: str) -> list[Document]: ...
 
 class WebSearchRepository:
-    """把关键词搜索转成对 WebSearch 的外部 HTTP 调用。"""
+    """把关键词搜索转成对 Tavily 搜索 API 的 HTTP 调用。"""
     def __init__(self, api_key: str) -> None:
         self._client = TavilyClient(api_key=api_key) if api_key else None
 
@@ -253,7 +203,7 @@ print("layered validation passed")
 
 ## 本节小结
 
-- 语言是第一步，AI 时代的智能与数据层由 Python 主导，靠生态、快速验证、胶水能力与可读性叠加出的优势站住脚跟。
+- 语言是第一步，AI 时代的智能与数据层由 Python 主导，生态、快速验证、胶水能力与可读性共同支撑了它的位置。
 - 框架是第二步，FastAPI 的异步原生、自动文档与类型安全三条能力，分别对上了 I/O 密集、契约先行与类型安全的约束。
 - 组织是第三步，分层用单向依赖解决测试贵、替换难、定位慢三个痛点。
 - Controller 薄而专注 HTTP，Service 厚而承载业务，Repository 封装数据源，替换或测试都沿边界进行。
