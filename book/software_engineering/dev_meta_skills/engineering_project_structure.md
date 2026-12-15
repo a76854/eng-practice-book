@@ -31,7 +31,7 @@ audio_tool/
 
 你花时间才发现：`from audio_tool.processor` 能工作，完全是因为运行目录恰好包含了 `audio_tool` 这个文件夹。一旦离开这个"恰好"，Python 根本找不到它。
 
-这个问题的根源在于：**你依赖的是"当前目录恰好在导入路径上"这个偶然条件，而不是一个明确可安装的包**。
+**你依赖的是“当前目录恰好在导入路径上”这个偶然条件，项目本身并没有被安装成一个包。**
 
 上述困境并非个例，它暴露了脚本式项目普遍缺少的三个要素：
 
@@ -261,7 +261,7 @@ dev-dependencies = [
 - `[project]`：描述项目本身。`name` 是包名与 `pip` 安装名，`version` 是发布版本，`requires-python` 限定解释器范围，`dependencies` 列出运行时依赖。它们共同构成 PEP 621 定义的单一事实源。
 - `[project.scripts]`：定义命令行入口。例如 `mycli = "mypackage.cli:main"` 会在安装后生成可执行命令 `mycli`，替代手写 `if __name__ == "__main__"` 脚本。
 - `[project.optional-dependencies]`：分组可选依赖。如 `dev = ["pytest>=8.0", "ruff>=0.9"]` 供 `pip install -e ".[dev]"` 按需安装。
-- `[tool.setuptools]`：告知构建后端去哪里找包。`packages = ["mypackage"]` 配合 `src` 布局，明确包代码在 `src/mypackage` 下，避免把测试或示例误打包。
+- `[tool.hatch.build.targets.wheel]`：示例使用 Hatchling 后端，这一节告诉它把哪个目录打成包。`packages = ["src/mypackage"]` 明确包代码在 `src/mypackage` 下，避免把测试或示例误打包。若换用 setuptools 后端，则要改写为 `[tool.setuptools]` 下的 `package-dir = {"" = "src"}` 与 `packages = ["mypackage"]`，两套配置不能混用。
 
 **一个文件即是项目的单一事实源**：不仅依赖与元数据在此声明，质量工具如 Ruff、Mypy、Black 的配置也可收敛于 `[tool.ruff]`、`[tool.mypy]` 等段，进一步减少配置文件散落。
 

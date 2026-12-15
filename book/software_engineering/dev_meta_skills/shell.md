@@ -107,7 +107,7 @@ vim config.py
 | `:q!` | 放弃修改并退出 |
 | `dd` + `p` | 剪切当前行并粘贴到下一行（快速移动代码行） |
 
-至少学会一种终端编辑器。在远程服务器、Docker 容器、CI 环境等无图形界面的场景中，能直接修改文件是必备技能。初学者优先学 `nano`：5 分钟上手，够用。长期从事后端/运维的同学学 `vim`：初期有学习成本，但一旦形成肌肉记忆，代码编辑效率大幅提升，甚至于你可以配合vim的各种插件将其改造为足以媲美VS code的IDE。
+至少学会一种终端编辑器。在远程服务器、Docker 容器、CI 环境等无图形界面的场景中，能直接修改文件是必备技能。初学者优先学 `nano`：5 分钟上手，够用。长期从事后端/运维的同学学 `vim`：初期有学习成本，但形成肌肉记忆后编辑效率明显提升；配合插件可以补齐补全、文件树等 IDE 功能，是否采用取决于团队已有的编辑器与插件配置。
 
 ## 重定向与管道
 
@@ -232,11 +232,13 @@ ps aux | grep "myapp" | awk '{print $2}' | xargs kill -9
 
 ## Makefile
 
-Makefile 本质上是一个**任务脚本集合**，用于把频繁操作（运行、测试、清理、部署）固化为可记忆的命令。
+Makefile 是一个**任务脚本集合**，用于把频繁操作（运行、测试、清理、部署）固化为可记忆的命令。
 
 ```makefile
 # Makefile
-.PHONY: help install test clean
+.PHONY: help all install test lint format serve clean
+
+all: lint test     # 默认任务
 
 install:           # 安装依赖
     pip install -e ".[dev]"
@@ -257,8 +259,6 @@ lint:              # 代码检查
 
 format:            # 代码格式化
     black src/ tests/
-
-all: lint test     # 默认任务
 ```
 
 使用方式：
