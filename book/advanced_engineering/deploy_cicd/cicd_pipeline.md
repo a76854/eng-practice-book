@@ -19,12 +19,12 @@ kernelspec:
 
 | 门禁 | 守什么 | 不过会怎样 |
 | --- | --- | --- |
-| `uv run ruff check src/` | 风格与常见缺陷 | 命中就红灯，合入被拦 |
+| `docker compose config -q` | 拓扑合法性 | 命中就红灯，合入被拦 |
+| `uv run ruff check src/` | 风格与常见缺陷 | 同上 |
 | `uv run mypy src/` | 类型契约 | 同上 |
 | `uv run pytest -q` | 行为回归 | 同上 |
-| `docker compose config -q` | 拓扑合法性 | 同上 |
 
-前三道守代码，第四道守配置。顺序也有讲究：从快到慢排，最便宜的检查先跑，失败早暴露，不浪费后面的时间。
+第一道守配置，后三道守代码。顺序也有讲究：从快到慢排，最便宜的检查先跑，失败早暴露，不浪费后面的时间。
 
 ## 仓库自带的执行器
 
@@ -51,10 +51,10 @@ jobs:
           python-version: "3.12"
       - run: pip install uv
       - run: uv sync --dev
+      - run: docker compose -f docker-compose.yml config -q
       - run: uv run ruff check src/
       - run: uv run mypy src/
       - run: uv run pytest -q
-      - run: docker compose -f docker-compose.yml config -q
 ```
 
 逐项解读：
@@ -74,24 +74,25 @@ jobs:
 
 | 顺序 | 门禁 | 大致耗时 | 守什么 |
 | --- | --- | --- | --- |
-| 1 | `uv run ruff check src/` | 秒级 | 风格与常见缺陷 |
-| 2 | `uv run mypy src/` | 秒级到十几秒 | 类型契约 |
-| 3 | `uv run pytest -q` | 十几秒到分钟级 | 行为回归 |
-| 4 | `docker compose config -q` | 秒级 | 拓扑合法性 |
+| 1 | `docker compose config -q` | 秒级 | 拓扑合法性 |
+| 2 | `uv run ruff check src/` | 秒级 | 风格与常见缺陷 |
+| 3 | `uv run mypy src/` | 秒级到十几秒 | 类型契约 |
+| 4 | `uv run pytest -q` | 十几秒到分钟级 | 行为回归 |
 
-把这笔账算成数：假设风格检查 5 秒、类型检查 8 秒、测试 30 秒、编排校验 2 秒，合计 45 秒。若风格检查在第一道就失败，只付出 5 秒即可停下，比“全跑完再看结果”省下约九成时间。提交越频繁，这笔账越值得算。
+把这笔账算成数：假设编排校验 2 秒、风格检查 5 秒、类型检查 8 秒、测试 30 秒，合计 45 秒。若编排校验在第一道就失败，只付出 2 秒即可停下，比“全跑完再看结果”省下大部分时间。
 
 比顺序更重要的是可复现：流水线里跑的每一条命令，开发者都应该能在本机跑一遍，红灯不必等推送才发现。
 
 ```bash
 # 本地复刻流水线的四道门禁（都在 .venv 里有等价写法）
-.venv/bin/python -m ruff check src/
-.venv/bin/python -m mypy src/
-.venv/bin/python -m pytest -q
 .venv/bin/python -c "import yaml; yaml.safe_load(open('docker-compose.yml'))"
 
 # 有 Docker 时，编排校验用同一份声明
 docker compose -f docker-compose.yml config -q && echo "compose config ok"
+
+.venv/bin/python -m ruff check src/
+.venv/bin/python -m mypy src/
+.venv/bin/python -m pytest -q
 ```
 
 ## 发布与回滚
@@ -123,6 +124,6 @@ docker compose up -d
 
 - 人工上线常在三处出错：漏跑检查、环境漂移、回归靠记忆；CI 把提交必经的校验自动化，CD 把已验证产物的一键发布自动化。
 - GitHub Actions 是仓库自带的执行器：放一份 YAML 交代触发时机、运行环境、执行步骤与失败表现，推送或开 PR 时自动跑。
-- 交付门禁有四道：风格、类型、行为、拓扑；从快到慢排，最便宜的检查先跑，失败早暴露。
+- 交付门禁有四道：拓扑、风格、类型、行为，按耗时从短到长排，失败早暴露。
 - 门禁与本地命令必须一致，本地 `.venv` 能复现 CI 的每一步，红灯才能在提交前发现。
 - 发布用不可变标签或镜像摘要固定产物，回滚是把配置指回上一个标签再按拓扑拉起，而不是上服务器改文件。

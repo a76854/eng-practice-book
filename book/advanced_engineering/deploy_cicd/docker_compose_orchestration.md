@@ -36,12 +36,14 @@ Docker Compose 用一个 `docker-compose.yml` 声明整个拓扑，常用的原�
 services:
   backend:
     build: { context: ., dockerfile: Dockerfile }
+    restart: "no"
     environment: { DOCSEARCH_DATA_DIR: /data }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
       interval: 30s
       timeout: 3s
       retries: 3
+      start_period: 10s
     volumes: ["docdata:/data"]
   nginx:
     image: nginx:alpine
@@ -101,7 +103,7 @@ PY
 | `backend` | `db` 健康 | 2 |
 | `nginx` | `backend` 健康 | 3 |
 
-三段连成一条链，任何一环没就绪，后面的都不会被拉起。这套写法的成本也很直白：每个被依赖的服务都得提供一个能反映“我能不能干活”的探针，探针写得太宽松等于没写，写得太严格会让上游一直等。
+三段连成一条链，任何一环没就绪，后面的都不会被拉起。这套写法的成本也很直白：每个被依赖的服务都得提供一个能反映“我是否就绪”的探针，探针写得太宽松等于没写，写得太严格会让上游一直等。
 
 ## 本节小结
 
