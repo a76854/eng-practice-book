@@ -30,7 +30,7 @@ def calculate_discount(price: float, user_type: str) -> float:
 def calculate_discount(price: float, user_type: str) -> float:
     if user_type == "vip":
         return price * 0.8
-    elif user_type == "member":
+    elif user_type == "member":   # 改动前用 user_type.lower() 比较
         return price * 0.9
     elif user_type == "annual":   # 新增
         return price * 0.85
@@ -38,9 +38,9 @@ def calculate_discount(price: float, user_type: str) -> float:
         return price
 ```
 
-上线后发现：**所有会员都变成原价了**。原因是调用方传的是 `"MEMBER"`（大写），但代码里比较的是 `"member"`（小写）。你改了一行，炸了 1000 个会员的折扣。
+上线后发现：**所有会员都变成原价了**。原因是这次改动把 `user_type.lower()` 改成了 `user_type`，而调用方一直传 `"MEMBER"`。你改了一行，所有会员的折扣都失效了。
 
-这个 bug 的本质是：**你只测试了"新功能是否工作"，没测试"旧功能是否被破坏"**。手动测试只会关注"我改了什么"，而自动化测试会告诉你"你改的东西有没有影响其他东西"。
+这个 bug 说明：只测试新功能是否工作，不够；还要测试旧功能是否被破坏。手动测试只会关注"我改了什么"，而自动化测试会告诉你"你改的东西有没有影响其他东西"。
 
 ### 测试的价值
 
@@ -59,6 +59,10 @@ def calculate_discount(price: float, user_type: str) -> float:
    /_Integration_\     适量、较慢、覆盖协作（如 store + export 组合）
   /______Unit_____\    大量、快、覆盖纯函数（如 export、normalize_result）
 ```
+
+### 用例的三段结构
+
+一个 pytest 用例通常按三段写：Arrange 准备输入与替身，Act 调用被测函数，Assert 断言结果。三段之间留空行，失败时能快速判断问题出在准备、调用还是断言。这就是常说的 AAA（Arrange-Act-Assert）模式。
 
 ### 单元测试（Unit Test）
 
